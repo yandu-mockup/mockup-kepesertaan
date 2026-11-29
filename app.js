@@ -15029,10 +15029,9 @@ const ipUrut = rows => rows.sort((a, b) => b.tahun - a.tahun || b.bulan - a.bula
 /* ------------------------------------------------------------- 1. Daftar Premi */
 const ipDaftar = { aktif: null, tab: "jkk" };
 const IP_TAB = [
-  { k: "jkk", tab: "JKK", nama: "Jaminan Kecelakaan Kerja (JKK)", tarif: REKAP_PREMI_TARIF.jkk },
-  { k: "jkm", tab: "JKm", nama: "Jaminan Kematian (JKm)",         tarif: REKAP_PREMI_TARIF.jkm }
+  { k: "jkk", tab: "JKK", nama: "Jaminan Kecelakaan Kerja (JKK)" },
+  { k: "jkm", tab: "JKm", nama: "Jaminan Kematian (JKm)" }
 ];
-const ipTarifTeks = v => (v / 100).toLocaleString("id-ID", { minimumFractionDigits: 2 }) + "%";
 /* Baris UNOR di detail: [label, jenis peserta pada rpBaris()] */
 const IP_UNOR = [
   ["TNI", "PRAJURIT"], ["POLRI", "ANGGOTA POLRI"], ["PNS Kemhan", "PNS KEMHAN"],
@@ -15063,11 +15062,6 @@ function ipRenderDetail() {
     <div style="font-size:12.5px;color:var(--body)">Periode: <b class="t-strong">Triwulan ${ipTriwulan(b)}</b> · Bulan: <b class="t-strong">${BULAN_ID[b - 1]}</b> · Tahun: <b class="t-strong">${t}</b>
       <span class="pill pill-ok" style="margin-left:8px">Terbentuk Otomatis</span></div>
     <div style="font-size:11px;color:var(--muted);margin-top:4px">Versi perhitungan v${st.versi} · diperbarui ${esc(st.waktu)}</div>`;
-  $("#ip-daftar-metrics").innerHTML = [
-    ["Peserta Aktif", lapAngka(a.peserta)],
-    ["Total Gaji Pokok", ipRp(a.gapok)],
-    [`Total Premi ${tab.tab} (${ipTarifTeks(tab.tarif)})`, ipRp(a[tab.k])]
-  ].map(([l, v]) => `<div class="metric"><div class="metric-lbl">${esc(l)}</div><div class="metric-val navy">${esc(v)}</div></div>`).join("");
   $("#ip-daftar-tabs").innerHTML = IP_TAB.map(x => `<button class="tab ${x.k === tab.k ? "active" : ""}" data-ip-tab="${x.k}">${x.tab}</button>`).join("");
   $("#ip-daftar-judul").textContent = `PREMI ${tab.nama.toUpperCase()} — ${ipLabel(t, b).toUpperCase()}`;
 
