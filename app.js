@@ -15005,6 +15005,8 @@ function ipIsiFilter(p) {
   ipIsiBulan(p);
   const no = $(`#ip-${p}-f-nomor`);
   if (no) no.value = "";
+  const jn = $(`#ip-${p}-f-jenis`);   /* hanya BA Rekonsiliasi */
+  if (jn) jn.innerHTML = `<option value="">Semua Jenis</option>` + ipOpsiJenis();
   const per = $(`#ip-${p}-f-periode`);   /* Daftar Premi dan Perhitungan Premi */
   if (per) {
     per.innerHTML = `<option value="">Semua Periode</option>` + [1, 2, 3, 4].map(q => `<option value="${q}">Triwulan ${q}</option>`).join("");
@@ -15023,12 +15025,17 @@ function ipFilter(p, rows) {
   const t = $(`#ip-${p}-f-tahun`).value, b = $(`#ip-${p}-f-bulan`).value;
   const per = $(`#ip-${p}-f-periode`), q = per ? per.value : "";
   const no = $(`#ip-${p}-f-nomor`), cari = no ? no.value.trim().toLowerCase() : "";   /* hanya BA Rekonsiliasi */
+  const jn = $(`#ip-${p}-f-jenis`), jenis = jn ? jn.value : "";
   return rows.filter(r => (!t || r.tahun === +t) && (!b || r.bulan === +b) && (!q || ipTriwulan(r.bulan) === +q)
-    && (!cari || r.nomorBa.toLowerCase().includes(cari)));
+    && (!jenis || r.jenis === jenis) && (!cari || r.nomorBa.toLowerCase().includes(cari)));
 }
+const ipOpsiJenis = () => IP_TAB.map(x => `<option value="${x.k}">${x.tab}</option>`).join("");
+const ipJenisLabel = k => IP_TAB.find(x => x.k === k).tab;
 const ipKosong = (kolom, teks) => `<tr><td colspan="${kolom}"><div class="empty"><h4>${teks || "Tidak ada data"}</h4><p>Ubah filter lalu tampilkan kembali.</p></div></td></tr>`;
 const ipPeriodeRows = () => IURAN_PREMI_PERIODE.map(([tahun, bulan]) => ({ tahun, bulan }));
-const ipUrut = rows => rows.sort((a, b) => b.tahun - a.tahun || b.bulan - a.bulan);
+const ipUrut = rows => rows.sort((a, b) => b.tahun - a.tahun || b.bulan - a.bulan || (a.jenis || "").localeCompare(b.jenis || ""));
+/* Satu berkas per periode; khusus BA Rekonsiliasi per periode dan jenis iuran. */
+const ipKunci = (t, b, jenis) => `${ipPeriodeKey(t, b)}-${jenis || ""}`;
 
 /* ------------------------------------------------------------- 1. Daftar Premi */
 const ipDaftar = { aktif: null, tab: "jkk" };
@@ -15125,15 +15132,16 @@ function ipUnduhBtn(berkas) { return `<button class="btn btn-info btn-sm" data-i
 function ipRenderBa() {
   const rows = ipFilter("ba", ipData.ba);
   $("#ip-ba-body").innerHTML = rows.length ? rows.map(r => {
-    const real = ipAgg(r.tahun, r.bulan), cair = r.pencairan != null ? r.pencairan : Math.round(real.total * r.faktor);
-    const sel = cair - real.total;
+    const real = ipAgg(r.tahun, r.bulan), premi = real[r.jenis];   /* premi sesuai jenis iuran BA */
+    const cair = r.pencairan != null ? r.pencairan : Math.round(premi * r.faktor);
+    const sel = cair - premi;
     return `<tr>
-      <td class="t-strong">${BULAN_ID[r.bulan - 1]}</td><td>${r.tahun}</td><td>${esc(r.nomorBa)}</td>
+      <td class="t-strong">${ipJenisLabel(r.jenis)}</td><td>${BULAN_ID[r.bulan - 1]}</td><td>${r.tahun}</td><td>${esc(r.nomorBa)}</td>
       <td ${ipKanan}>${ipRp(cair)}</td>
-      <td ${ipKanan}>${ipRp(real.total)}<div class="hint" style="margin:0">${lapAngka(real.peserta)} peserta aktif</div></td>
+      <td ${ipKanan}>${ipRp(premi)}<div class="hint" style="margin:0">${lapAngka(real.peserta)} peserta aktif</div></td>
       <td ${ipKanan}>${sel === 0 ? "-" : (sel > 0 ? "+" : "−") + ipRp(Math.abs(sel))}</td>
       <td>${ipUnduhBtn(r.berkas)}</td></tr>`;
-  }).join("") : ipKosong(7, "Belum ada BA Rekonsiliasi");
+  }).join("") : ipKosong(8, "Belum ada BA Rekonsiliasi");
   $("#ip-ba-note").textContent = `${rows.length} BA Rekonsiliasi ditampilkan`;
 }
 function ipRenderBerkas(p) {
@@ -15153,20 +15161,24 @@ const IP_UNGGAH = {
   skp: { judul: "Unggah SKP PFK",                        berkas: "SKP PFK.xlsx",                     format: "Format .xlsx (unduhan DIGIT Kemenkeu), maksimal 10 MB" }
 };
 function ipBukaUnggah(p) {
-  const c = IP_UNGGAH[p], terisi = new Set(ipData[p].map(r => ipPeriodeKey(r.tahun, r.bulan)));
-  const usul = ipPeriodeRows().find(r => !terisi.has(ipPeriodeKey(r.tahun, r.bulan))) || ipPeriodeRows()[0];
+  const c = IP_UNGGAH[p], terisi = new Set(ipData[p].map(r => ipKunci(r.tahun, r.bulan, r.jenis)));
+  const adaPeriode = new Set(ipData[p].map(r => ipPeriodeKey(r.tahun, r.bulan)));
+  const usul = ipPeriodeRows().find(r => !adaPeriode.has(ipPeriodeKey(r.tahun, r.bulan))) || ipPeriodeRows()[0];
+  const jenisPilihan = () => (p === "ba" ? $("#ip-u-jenis").value : "");
   let file = false;
   $("#modal-title").textContent = c.judul;
   $("#modal-sub").textContent = "";
   $("#modal-ico").style.display = "none";
   $("#modal-body").innerHTML = `
-    <div class="grid2">
+    ${p === "ba" ? `<div class="field" style="margin-bottom:12px"><label class="fl" for="ip-u-jenis">Jenis Iuran Premi <span class="req">*</span></label>
+      <select class="inp" id="ip-u-jenis"><option value="">Pilih jenis iuran premi</option>${ipOpsiJenis()}</select></div>` : ""}
+    <div class="grid2" style="margin-bottom:12px">
       <div class="field"><label class="fl" for="ip-u-tahun">Tahun <span class="req">*</span></label>
         <select class="inp" id="ip-u-tahun">${IURAN_PREMI_TAHUN.map(t => `<option ${t === usul.tahun ? "selected" : ""}>${t}</option>`).join("")}</select></div>
       <div class="field"><label class="fl" for="ip-u-bulan">Bulan <span class="req">*</span></label>
         <select class="inp" id="ip-u-bulan">${BULAN_ID.map((n, i) => `<option value="${i + 1}" ${i + 1 === usul.bulan ? "selected" : ""}>${n}</option>`).join("")}</select></div>
     </div>
-    ${p === "ba" ? `<div class="grid2">
+    ${p === "ba" ? `<div class="grid2" style="margin-bottom:12px">
       <div class="field"><label class="fl" for="ip-u-nomor">Nomor BA <span class="req">*</span></label><input class="inp" id="ip-u-nomor" placeholder="BA/REK/…/2026"></div>
       <div class="field"><label class="fl" for="ip-u-tgl">Tanggal BA <span class="req">*</span></label><input class="inp" type="date" id="ip-u-tgl"></div>
       <div class="field span2"><label class="fl" for="ip-u-cair">Pencairan Iuran (Rp) <span class="req">*</span></label>
@@ -15186,9 +15198,11 @@ function ipBukaUnggah(p) {
   openModal();
   const info = () => {
     const t = +$("#ip-u-tahun").value, b = +$("#ip-u-bulan").value;
-    $("#ip-u-info").innerHTML = terisi.has(ipPeriodeKey(t, b)) ? `<span>⚠</span> Periode ${esc(ipLabel(t, b))} sudah ada; berkas lama akan diganti.` : "";
+    const j = jenisPilihan(), nama = (j ? `${ipJenisLabel(j)} periode ` : "Periode ") + ipLabel(t, b);
+    $("#ip-u-info").innerHTML = terisi.has(ipKunci(t, b, j)) ? `<span>⚠</span> ${esc(nama)} sudah ada; berkas lama akan diganti.` : "";
   };
   $("#ip-u-tahun").onchange = $("#ip-u-bulan").onchange = info; info();
+  if (p === "ba") $("#ip-u-jenis").onchange = info;
   if (p === "ba") $("#ip-u-cair").oninput = e => { const n = parseNum(e.target.value); e.target.value = n ? lapAngka(n) : ""; };
   $("#ip-u-drop").onclick = () => {
     file = true;
@@ -15197,20 +15211,23 @@ function ipBukaUnggah(p) {
   };
   $("#ip-u-batal").onclick = closeModal;
   $("#ip-u-simpan").onclick = () => {
-    const t = +$("#ip-u-tahun").value, b = +$("#ip-u-bulan").value;
+    const t = +$("#ip-u-tahun").value, b = +$("#ip-u-bulan").value, jenis = jenisPilihan();
+    if (p === "ba" && !jenis) return toast("Pilih Jenis Iuran Premi.", "bad");
     if (!file) return toast("Pilih berkas yang akan diunggah.", "bad");
-    const baru = { tahun: t, bulan: b, berkas: c.berkas.replace(/(\.\w+)$/, ` ${t}-${rpPad(b)}$1`), diunggah: rpWaktu() };
+    const akhiran = `${jenis ? ` ${ipJenisLabel(jenis)}` : ""} ${t}-${rpPad(b)}`;
+    const baru = { tahun: t, bulan: b, berkas: c.berkas.replace(/(\.\w+)$/, `${akhiran}$1`), diunggah: rpWaktu() };
     if (p === "ba") {
+      baru.jenis = jenis;
       const nomor = $("#ip-u-nomor").value.trim(), tgl = $("#ip-u-tgl").value, cair = parseNum($("#ip-u-cair").value);
       if (!nomor || !tgl || !cair) return toast("Lengkapi Nomor BA, Tanggal BA, dan Pencairan Iuran.", "bad");
       Object.assign(baru, { nomorBa: nomor, tglBa: tgl, pencairan: cair });
     }
-    const idx = ipData[p].findIndex(r => r.tahun === t && r.bulan === b);
+    const idx = ipData[p].findIndex(r => ipKunci(r.tahun, r.bulan, r.jenis) === ipKunci(t, b, jenis));
     if (idx >= 0) ipData[p][idx] = baru; else ipData[p].push(baru);
     ipUrut(ipData[p]);
     closeModal();
     ipRenderBerkasAtauBa(p);
-    toast(`${c.judul.replace("Unggah ", "")} periode ${ipLabel(t, b)} ${idx >= 0 ? "diperbarui" : "tersimpan"}.`, "ok");
+    toast(`${c.judul.replace("Unggah ", "")}${jenis ? ` ${ipJenisLabel(jenis)}` : ""} periode ${ipLabel(t, b)} ${idx >= 0 ? "diperbarui" : "tersimpan"}.`, "ok");
   };
 }
 
