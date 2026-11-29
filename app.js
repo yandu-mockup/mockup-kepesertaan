@@ -15003,6 +15003,8 @@ function ipIsiFilter(p) {
   $(`#ip-${p}-f-tahun`).innerHTML = `<option value="">Semua Tahun</option>` + IURAN_PREMI_TAHUN.map(t => `<option>${t}</option>`).join("");
   $(`#ip-${p}-f-bulan`).innerHTML = "";   /* agar pilihan lama tidak terbawa saat Reset */
   ipIsiBulan(p);
+  const no = $(`#ip-${p}-f-nomor`);
+  if (no) no.value = "";
   const per = $(`#ip-${p}-f-periode`);   /* hanya ada di Daftar Premi */
   if (per) {
     per.innerHTML = `<option value="">Semua Periode</option>` + [1, 2, 3, 4].map(q => `<option value="${q}">Triwulan ${q}</option>`).join("");
@@ -15020,7 +15022,9 @@ function ipIsiBulan(p, triwulan) {
 function ipFilter(p, rows) {
   const t = $(`#ip-${p}-f-tahun`).value, b = $(`#ip-${p}-f-bulan`).value;
   const per = $(`#ip-${p}-f-periode`), q = per ? per.value : "";
-  return rows.filter(r => (!t || r.tahun === +t) && (!b || r.bulan === +b) && (!q || ipTriwulan(r.bulan) === +q));
+  const no = $(`#ip-${p}-f-nomor`), cari = no ? no.value.trim().toLowerCase() : "";   /* hanya BA Rekonsiliasi */
+  return rows.filter(r => (!t || r.tahun === +t) && (!b || r.bulan === +b) && (!q || ipTriwulan(r.bulan) === +q)
+    && (!cari || r.nomorBa.toLowerCase().includes(cari)));
 }
 const ipKosong = (kolom, teks) => `<tr><td colspan="${kolom}"><div class="empty"><h4>${teks || "Tidak ada data"}</h4><p>Ubah filter lalu tampilkan kembali.</p></div></td></tr>`;
 const ipPeriodeRows = () => IURAN_PREMI_PERIODE.map(([tahun, bulan]) => ({ tahun, bulan }));
@@ -15124,11 +15128,10 @@ function ipRenderBa() {
     const real = ipAgg(r.tahun, r.bulan), cair = r.pencairan != null ? r.pencairan : Math.round(real.total * r.faktor);
     const sel = cair - real.total;
     return `<tr>
-      <td class="t-strong">${esc(ipLabel(r.tahun, r.bulan))}</td><td>${esc(r.nomorBa)}</td>
+      <td class="t-strong">${BULAN_ID[r.bulan - 1]}</td><td>${r.tahun}</td><td>${esc(r.nomorBa)}</td>
       <td ${ipKanan}>${ipRp(cair)}</td>
       <td ${ipKanan}>${ipRp(real.total)}<div class="hint" style="margin:0">${lapAngka(real.peserta)} peserta aktif</div></td>
       <td ${ipKanan}>${sel === 0 ? "-" : (sel > 0 ? "+" : "−") + ipRp(Math.abs(sel))}</td>
-      <td><span class="pill ${sel === 0 ? "pill-ok" : "pill-warn"}">${sel === 0 ? "Sesuai" : "Ada Selisih"}</span></td>
       <td>${ipUnduhBtn(r.berkas)}</td></tr>`;
   }).join("") : ipKosong(7, "Belum ada BA Rekonsiliasi");
   $("#ip-ba-note").textContent = `${rows.length} BA Rekonsiliasi ditampilkan`;
