@@ -15005,7 +15005,7 @@ function ipIsiFilter(p) {
   ipIsiBulan(p);
   const no = $(`#ip-${p}-f-nomor`);
   if (no) no.value = "";
-  const per = $(`#ip-${p}-f-periode`);   /* hanya ada di Daftar Premi */
+  const per = $(`#ip-${p}-f-periode`);   /* Daftar Premi dan Perhitungan Premi */
   if (per) {
     per.innerHTML = `<option value="">Semua Periode</option>` + [1, 2, 3, 4].map(q => `<option value="${q}">Triwulan ${q}</option>`).join("");
     per.onchange = () => ipIsiBulan(p, +per.value);
@@ -15084,9 +15084,9 @@ function ipRenderHitung() {
   $("#ip-hitung-body").innerHTML = rows.length ? rows.map(r => {
     const st = ipHitungState[ipPeriodeKey(r.tahun, r.bulan)];
     return `<tr>
-      <td class="t-strong">${esc(ipLabel(r.tahun, r.bulan))}</td><td>${r.tahun}</td><td>${BULAN_ID[r.bulan - 1]}</td>
-      <td>${esc(st.waktu)}</td>
-      <td><button class="btn btn-ghost btn-sm" data-ip-generate="${r.tahun}-${r.bulan}">↻ Generate Ulang</button></td></tr>`;
+      <td><button class="btn btn-ghost btn-sm" data-ip-generate="${r.tahun}-${r.bulan}">↻ Generate Ulang</button></td>
+      <td class="t-strong">Triwulan ${ipTriwulan(r.bulan)}</td><td>${r.tahun}</td><td>${BULAN_ID[r.bulan - 1]}</td>
+      <td>${esc(st.waktu)}</td></tr>`;
   }).join("") : ipKosong(5);
   $("#ip-hitung-note").textContent = `${rows.length} periode ditampilkan`;
 }

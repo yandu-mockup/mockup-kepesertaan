@@ -5751,11 +5751,10 @@
           </div>
         </div>
 
-        <div class="alert alert-info"><span>ⓘ</span><span>Sumber data: <b>YANDU NextGen</b> (peserta berstatus aktif; status pensiun, BUP, alih status, tewas, gugur, PTDH, hilang, PDH, mengundurkan diri, meninggal aktif, dan desersi tidak dihitung), divalidasi lewat API <b>Dukcapil</b> (NIK), <b>Kemenag</b> (status perkawinan), dan <b>Kemenkeu</b> (gaji pokok).</span></div>
-
         <div class="card">
           <h3 class="card-title">Filter</h3>
           <div class="grid3">
+            <div class="field" style="margin-bottom:0"><label class="fl caps" for="ip-hitung-f-periode">Periode</label><select class="inp" id="ip-hitung-f-periode"></select></div>
             <div class="field" style="margin-bottom:0"><label class="fl caps" for="ip-hitung-f-tahun">Tahun</label><select class="inp" id="ip-hitung-f-tahun"></select></div>
             <div class="field" style="margin-bottom:0"><label class="fl caps" for="ip-hitung-f-bulan">Bulan</label><select class="inp" id="ip-hitung-f-bulan"></select></div>
           </div>
@@ -5769,7 +5768,7 @@
           <h3 class="card-title">Daftar Perhitungan Premi</h3>
           <div class="tbl-wrap">
             <table>
-              <thead><tr><th>Periode</th><th>Tahun</th><th>Bulan</th><th>Terakhir Digenerate</th><th>Aksi</th></tr></thead>
+              <thead><tr><th>Aksi</th><th>Periode</th><th>Tahun</th><th>Bulan</th><th>Terakhir Digenerate</th></tr></thead>
               <tbody id="ip-hitung-body"></tbody>
             </table>
           </div>
