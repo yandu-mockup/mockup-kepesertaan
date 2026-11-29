@@ -15001,11 +15001,26 @@ IURAN_PREMI_PERIODE.forEach(([t, b]) => { ipHitungState[ipPeriodeKey(t, b)] = { 
 /* ------------------------------------------------------------- filter bersama */
 function ipIsiFilter(p) {
   $(`#ip-${p}-f-tahun`).innerHTML = `<option value="">Semua Tahun</option>` + IURAN_PREMI_TAHUN.map(t => `<option>${t}</option>`).join("");
-  $(`#ip-${p}-f-bulan`).innerHTML = `<option value="">Semua Bulan</option>` + BULAN_ID.map((n, i) => `<option value="${i + 1}">${n}</option>`).join("");
+  $(`#ip-${p}-f-bulan`).innerHTML = "";   /* agar pilihan lama tidak terbawa saat Reset */
+  ipIsiBulan(p);
+  const per = $(`#ip-${p}-f-periode`);   /* hanya ada di Daftar Premi */
+  if (per) {
+    per.innerHTML = `<option value="">Semua Periode</option>` + [1, 2, 3, 4].map(q => `<option value="${q}">Triwulan ${q}</option>`).join("");
+    per.onchange = () => ipIsiBulan(p, +per.value);
+  }
+}
+const ipTriwulan = b => Math.ceil(b / 3);
+/* Pilihan bulan; bila triwulan dipilih, hanya bulan dalam triwulan itu. */
+function ipIsiBulan(p, triwulan) {
+  const el = $(`#ip-${p}-f-bulan`), lama = el.value;
+  el.innerHTML = `<option value="">Semua Bulan</option>` + BULAN_ID.map((n, i) =>
+    (!triwulan || ipTriwulan(i + 1) === triwulan) ? `<option value="${i + 1}">${n}</option>` : "").join("");
+  if (lama && (!triwulan || ipTriwulan(+lama) === triwulan)) el.value = lama;
 }
 function ipFilter(p, rows) {
   const t = $(`#ip-${p}-f-tahun`).value, b = $(`#ip-${p}-f-bulan`).value;
-  return rows.filter(r => (!t || r.tahun === +t) && (!b || r.bulan === +b));
+  const per = $(`#ip-${p}-f-periode`), q = per ? per.value : "";
+  return rows.filter(r => (!t || r.tahun === +t) && (!b || r.bulan === +b) && (!q || ipTriwulan(r.bulan) === +q));
 }
 const ipKosong = (kolom, teks) => `<tr><td colspan="${kolom}"><div class="empty"><h4>${teks || "Tidak ada data"}</h4><p>Ubah filter lalu tampilkan kembali.</p></div></td></tr>`;
 const ipPeriodeRows = () => IURAN_PREMI_PERIODE.map(([tahun, bulan]) => ({ tahun, bulan }));
@@ -15018,6 +15033,11 @@ const IP_TAB = [
   { k: "jkm", tab: "JKm", nama: "Jaminan Kematian (JKm)",         tarif: REKAP_PREMI_TARIF.jkm }
 ];
 const ipTarifTeks = v => (v / 100).toLocaleString("id-ID", { minimumFractionDigits: 2 }) + "%";
+/* Baris UNOR di detail: [label, jenis peserta pada rpBaris()] */
+const IP_UNOR = [
+  ["TNI", "PRAJURIT"], ["POLRI", "ANGGOTA POLRI"], ["PNS Kemhan", "PNS KEMHAN"],
+  ["PNS Polri", "PNS POLRI"], ["PPPK Kemhan", "PPPK KEMHAN"], ["PPPK Polri", "PPPK POLRI"]
+];
 
 function ipDaftarView(view) {
   $("#ip-daftar-list-view").style.display   = view === "list" ? "" : "none";
@@ -15031,8 +15051,8 @@ function ipDaftarView(view) {
 function ipRenderDaftar() {
   const rows = ipFilter("daftar", ipPeriodeRows());
   $("#ip-daftar-body").innerHTML = rows.length ? rows.map(r => `<tr>
-      <td class="t-strong">${r.tahun}, ${BULAN_ID[r.bulan - 1]}</td>
-      <td><button class="btn btn-info btn-sm" data-ip-detail="${r.tahun}-${r.bulan}">Detail</button></td></tr>`).join("") : ipKosong(2);
+      <td><button class="btn btn-info btn-sm" data-ip-detail="${r.tahun}-${r.bulan}">Detail</button></td>
+      <td class="t-strong">Triwulan ${ipTriwulan(r.bulan)}</td><td>${BULAN_ID[r.bulan - 1]}</td><td>${r.tahun}</td></tr>`).join("") : ipKosong(4);
   $("#ip-daftar-note").textContent = `${rows.length} periode ditampilkan`;
 }
 function ipRenderDetail() {
@@ -15040,7 +15060,7 @@ function ipRenderDetail() {
   const st = ipHitungState[ipPeriodeKey(t, b)];
   $("#ip-daftar-d-head").innerHTML = `
     <h3 class="card-title" style="margin:0 0 6px">Premi JKK dan JKm</h3>
-    <div style="font-size:12.5px;color:var(--body)">Periode: <b class="t-strong">${esc(ipLabel(t, b))}</b>
+    <div style="font-size:12.5px;color:var(--body)">Periode: <b class="t-strong">Triwulan ${ipTriwulan(b)}</b> · Bulan: <b class="t-strong">${BULAN_ID[b - 1]}</b> · Tahun: <b class="t-strong">${t}</b>
       <span class="pill pill-ok" style="margin-left:8px">Terbentuk Otomatis</span></div>
     <div style="font-size:11px;color:var(--muted);margin-top:4px">Versi perhitungan v${st.versi} · diperbarui ${esc(st.waktu)}</div>`;
   $("#ip-daftar-metrics").innerHTML = [
@@ -15051,17 +15071,12 @@ function ipRenderDetail() {
   $("#ip-daftar-tabs").innerHTML = IP_TAB.map(x => `<button class="tab ${x.k === tab.k ? "active" : ""}" data-ip-tab="${x.k}">${x.tab}</button>`).join("");
   $("#ip-daftar-judul").textContent = `PREMI ${tab.nama.toUpperCase()} — ${ipLabel(t, b).toUpperCase()}`;
 
-  const baris = rpBaris(t, b), grup = [];
-  baris.forEach(r => {
-    let g = grup.find(x => x.unor === r.unor && x.jenis === r.jenis);
-    if (!g) grup.push(g = { unor: r.unor, jenis: r.jenis, rows: [] });
-    g.rows.push(r);
-  });
+  const baris = rpBaris(t, b);
   const sel = x => `<td ${ipKanan}>${lapAngka(x.peserta)}</td><td ${ipKanan}>${lapAngka(x.gapok)}</td><td ${ipKanan}>${lapAngka(x[tab.k])}</td>`;
   $("#ip-daftar-isi").innerHTML = `<div class="tbl-wrap"><table>
-    <thead><tr><th>Unit Organisasi</th><th>Jenis Peserta</th><th ${ipKanan}>Peserta Aktif</th><th ${ipKanan}>Gaji Pokok</th><th ${ipKanan}>Premi ${tab.tab}</th></tr></thead>
-    <tbody>${grup.map(g => `<tr><td class="t-strong">${esc(g.unor)}</td><td>${esc(g.jenis)}</td>${sel(rpAgg(g.rows))}</tr>`).join("")}
-      <tr style="background:var(--field)"><td colspan="2" class="t-strong" style="text-align:center">TOTAL</td>${sel(a).replace(/<td /g, '<td class="t-strong" ')}</tr>
+    <thead><tr><th>UNOR</th><th ${ipKanan}>Peserta</th><th ${ipKanan}>Gaji Pokok</th><th ${ipKanan}>${tab.tab}</th></tr></thead>
+    <tbody>${IP_UNOR.map(([unor, jenis]) => `<tr><td class="t-strong">${esc(unor)}</td>${sel(rpAgg(baris.filter(r => r.jenis === jenis)))}</tr>`).join("")}
+      <tr style="background:var(--field)"><td class="t-strong">TOTAL</td>${sel(a).replace(/<td /g, '<td class="t-strong" ')}</tr>
     </tbody></table></div>`;
 }
 
@@ -15222,7 +15237,7 @@ document.addEventListener("click", e => {
   ipIsiFilter(p);
   const render = { daftar: ipRenderDaftar, hitung: ipRenderHitung, ba: ipRenderBa, tht: () => ipRenderBerkas("tht"), skp: () => ipRenderBerkas("skp") }[p];
   $(`#ip-${p}-btn-cari`).onclick = render;
-  $(`#ip-${p}-btn-reset`).onclick = () => { $(`#ip-${p}-f-tahun`).value = ""; $(`#ip-${p}-f-bulan`).value = ""; render(); };
+  $(`#ip-${p}-btn-reset`).onclick = () => { ipIsiFilter(p); render(); };
   render();
 });
 ["ba", "tht", "skp"].forEach(p => { $(`#ip-${p}-btn-unggah`).onclick = () => ipBukaUnggah(p); });
