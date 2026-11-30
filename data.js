@@ -2455,6 +2455,14 @@ const DATA_EDOSIR_CABANG = [
                                       null jika peserta belum mengajukan
    sptbTerakhir / tglPengajuan / tglApproval: null jika belum ada
    (semua kolom tanggal tampil "—" saat kosong)
+
+   Kolom "Status Berhak SPTB" tidak disimpan, melainkan dihitung di app.js
+   (sptbStatusBerhak) terhadap tanggal hari ini:
+     tglKlaimMeninggal + tglMeninggal terisi     → "Dianggap Lapor"
+     tglMeninggal kosong, sptbTerakhir tahun ini → "Sudah Lapor"
+     tglMeninggal kosong, belum lapor tahun ini  → "Wajib Lapor SPTB"
+   tglMeninggal / tglKlaimMeninggal cukup ditulis pada peserta yang punya
+   kejadian meninggal.
    --------------------------------------------------------------------------- */
 const SPTB_CABANG = ["KC Jakarta Pusat","KC Jakarta Selatan","KC Bandung","KC Surabaya","KC Medan",
   "KC Makassar","KC Yogyakarta","KC Denpasar","KC Semarang","KC Palembang","KC Balikpapan","KC Manado","KC Padang","KC Pekanbaru"];
@@ -2462,10 +2470,10 @@ const SPTB_MITRA = ["BRI","BNI","Mandiri","BTN"];
 const SPTB_JENIS_PENSIUN = ["Pensiun Sendiri","Pensiun Waris","Tunjangan Orang Tua","Tunjangan Yatim Piatu"];
 
 const DATA_SPTB = [
-  { cabang:"KC Jakarta Pusat",   nopens:"0501234567", nrpNip:"NRP-19830011", nama:"Budi Santoso",       tglLahir:"1958-03-12", mitra:"BRI",     jenisPensiun:"Pensiun Sendiri",       unor:"KODAM JAYA",         sptbTerakhir:"2024-01-15", payTerakhir:"2026-06-01", status:"Sudah SPTB", tglPengajuan:"2024-01-10", tglApproval:"2024-01-15", statusApproval:"Disetujui" },
+  { cabang:"KC Jakarta Pusat",   nopens:"0501234567", nrpNip:"NRP-19830011", nama:"Budi Santoso",       tglLahir:"1958-03-12", mitra:"BRI",     jenisPensiun:"Pensiun Sendiri",       unor:"KODAM JAYA",         sptbTerakhir:"2024-01-01", payTerakhir:"2026-06-01", status:"Sudah SPTB", tglPengajuan:"2023-12-27", tglApproval:"2024-01-01", statusApproval:"Disetujui" },
   { cabang:"KC Jakarta Pusat",   nopens:"0501234568", nrpNip:"NRP-19840022", nama:"Siti Rahayu",        tglLahir:"1960-07-05", mitra:"BNI",     jenisPensiun:"Pensiun Waris",         unor:"POLDA METRO",        sptbTerakhir:null,         payTerakhir:"2026-06-01", status:"Belum SPTB", tglPengajuan:"2026-05-12", tglApproval:null,         statusApproval:"Pengajuan" },
-  { cabang:"KC Bandung",         nopens:"0501234569", nrpNip:"NIP-19620811", nama:"Ahmad Hidayat",      tglLahir:"1962-08-18", mitra:"Mandiri", jenisPensiun:"Pensiun Sendiri",       unor:"KODIKLAT AD",        sptbTerakhir:"2023-12-20", payTerakhir:"2026-06-01", status:"Sudah SPTB", tglPengajuan:"2023-12-14", tglApproval:"2023-12-20", statusApproval:"Disetujui" },
-  { cabang:"KC Surabaya",        nopens:"0501234570", nrpNip:"NRP-19810033", nama:"Suprianto",          tglLahir:"1957-11-22", mitra:"BRI",     jenisPensiun:"Pensiun Sendiri",       unor:"LANTAMAL V",         sptbTerakhir:null,         payTerakhir:"2026-06-01", status:"Belum SPTB", tglPengajuan:null,         tglApproval:null,         statusApproval:null        },
+  { cabang:"KC Bandung",         nopens:"0501234569", nrpNip:"NIP-19620811", nama:"Ahmad Hidayat",      tglLahir:"1962-08-18", mitra:"Mandiri", jenisPensiun:"Pensiun Sendiri",       unor:"KODIKLAT AD",        sptbTerakhir:"2024-01-01", payTerakhir:"2026-06-01", status:"Sudah SPTB", tglPengajuan:"2023-12-27", tglApproval:"2024-01-01", statusApproval:"Disetujui", tglMeninggal:"2025-08-14", tglKlaimMeninggal:"2025-09-02" },
+  { cabang:"KC Surabaya",        nopens:"0501234570", nrpNip:"NRP-19810033", nama:"Suprianto",          tglLahir:"1957-11-22", mitra:"BRI",     jenisPensiun:"Pensiun Sendiri",       unor:"LANTAMAL V",         sptbTerakhir:"2026-02-16", payTerakhir:"2026-06-01", status:"Sudah SPTB", tglPengajuan:"2026-02-10", tglApproval:"2026-02-16", statusApproval:"Disetujui" },
   { cabang:"KC Medan",           nopens:"0501234571", nrpNip:"NRP-19800044", nama:"Hotman Sihombing",   tglLahir:"1959-10-03", mitra:"BTN",     jenisPensiun:"Tunjangan Orang Tua",   unor:"KODAM I/BB",         sptbTerakhir:"2024-02-10", payTerakhir:"2026-06-01", status:"Sudah SPTB", tglPengajuan:"2024-02-05", tglApproval:"2024-02-10", statusApproval:"Disetujui" },
   { cabang:"KC Makassar",        nopens:"0501234572", nrpNip:"NRP-19650422", nama:"Andi Mappanyukki",   tglLahir:"1965-04-14", mitra:"BRI",     jenisPensiun:"Pensiun Waris",         unor:"POLDA SULSEL",       sptbTerakhir:null,         payTerakhir:"2026-06-01", status:"Belum SPTB", tglPengajuan:"2026-04-22", tglApproval:"2026-04-28", statusApproval:"Ditolak"   },
   { cabang:"KC Yogyakarta",      nopens:"0501234573", nrpNip:"NRP-19820055", nama:"Sri Wahyuni",        tglLahir:"1961-12-29", mitra:"BNI",     jenisPensiun:"Tunjangan Yatim Piatu", unor:"LANUD ADISUTJIPTO",  sptbTerakhir:"2024-03-05", payTerakhir:"2026-06-01", status:"Sudah SPTB", tglPengajuan:"2024-02-28", tglApproval:"2024-03-05", statusApproval:"Disetujui" },

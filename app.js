@@ -4298,6 +4298,18 @@ function fmtTglShortId(iso) {
 /* Warna badge Status Approval SPTB */
 const SPTB_PILL_APPROVAL = { "Disetujui":"pill-ok", "Ditolak":"pill-bad", "Pengajuan":"pill-warn" };
 
+/* Warna badge Status Berhak SPTB */
+const SPTB_PILL_BERHAK = { "Wajib Lapor SPTB":"pill-warn", "Dianggap Lapor":"pill-info", "Sudah Lapor":"pill-ok" };
+
+/* Status Berhak SPTB dinilai terhadap tanggal hari ini. Peserta yang tanggal
+   meninggalnya terisi tetapi klaim kejadian meninggalnya belum diajukan tidak
+   masuk kriteria mana pun (null → "—"). */
+function sptbStatusBerhak(r) {
+  if (r.tglMeninggal) return r.tglKlaimMeninggal ? "Dianggap Lapor" : null;
+  const tahunIni = String(new Date().getFullYear());
+  return r.sptbTerakhir && r.sptbTerakhir.startsWith(tahunIni) ? "Sudah Lapor" : "Wajib Lapor SPTB";
+}
+
 let sptbPager = { hal: 1, per: 10 };
 
 function sptbHitungUmur(tglLahir) {
@@ -4335,7 +4347,9 @@ function renderSptb() {
   });
 
   const pg = pagerPotong(rows, sptbPager);
-  $("#sptb-body").innerHTML = pg.hal.length ? pg.hal.map(r => `
+  $("#sptb-body").innerHTML = pg.hal.length ? pg.hal.map(r => {
+    const berhak = sptbStatusBerhak(r);
+    return `
     <tr>
       <td>${DATA_SPTB.indexOf(r) + 1}</td>
       <td class="t-strong">${esc(r.cabang)}</td>
@@ -4343,12 +4357,14 @@ function renderSptb() {
       <td class="t-strong">${esc(r.nama)}</td>
       <td>${esc(r.mitra)}</td>
       <td>${esc(r.jenisPensiun)}</td>
+      <td>${berhak ? `<span class="pill ${SPTB_PILL_BERHAK[berhak]}">${esc(berhak)}</span>` : "—"}</td>
       <td>${fmtTglShortId(r.sptbTerakhir)}</td>
       <td><span class="pill ${r.status === "Sudah SPTB" ? "pill-ok" : "pill-bad"}">${esc(r.status)}</span></td>
       <td>${fmtTglShortId(r.tglPengajuan)}</td>
       <td>${fmtTglShortId(r.tglApproval)}</td>
       <td>${r.statusApproval ? `<span class="pill ${SPTB_PILL_APPROVAL[r.statusApproval]}">${esc(r.statusApproval)}</span>` : "—"}</td>
-    </tr>`).join("") : `<tr><td colspan="11"><div class="empty"><h4>Tidak ada data</h4><p>Coba ubah filter pencarian.</p></div></td></tr>`;
+    </tr>`;
+  }).join("") : `<tr><td colspan="12"><div class="empty"><h4>Tidak ada data</h4><p>Coba ubah filter pencarian.</p></div></td></tr>`;
 
   $("#sptb-count").innerHTML  = pagerNote(pg, "peserta", "");
   $("#sptb-pager").innerHTML  = pagerHtml(sptbPager, pg, "data-sptb-hal");
