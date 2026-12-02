@@ -6856,3 +6856,28 @@ const IURAN_PREMI_SKP = [   /* SKP PFK dari DIGIT Kemenkeu */
   { tahun: 2026, bulan: 7, berkas: "SKP PFK 2026-07.xlsx", diunggah: "05/08/2026 09.35" },
   { tahun: 2026, bulan: 6, berkas: "SKP PFK 2026-06.xlsx", diunggah: "03/07/2026 14.00" }
 ];
+
+/* ===========================================================================
+   32. IURAN PREMI — contoh peserta aktif untuk Daftar Premi
+   ---------------------------------------------------------------------------
+   Nama, NIK, dan NIP/NRP rekaan. Keadaan awal = Januari 2026; "ubah" berisi
+   perubahan mulai bulan tertentu (naik pangkat / gaji berkala). MKG dalam
+   bulan. Tunjangan istri 10% gaji pokok, anak 2% per anak (maks. 2).
+   Tarif: JKK & JKM dari gaji pokok (REKAP_PREMI_TARIF, blok 30);
+   THT 3,25% dan AIP 4,75% dari gaji pokok + tunjangan istri + anak.
+   =========================================================================== */
+const IURAN_PREMI_TARIF_THT_AIP = { tht: 325, aip: 475 };   /* per 10.000 */
+const IURAN_PREMI_PESERTA = [
+  { id: 1,  nama: "Agus Prasetyo",     nik: "3174010101850011", unor: "TNI AD", nrp: "21050123450185",     satker: "KODAM JAYA",               tglLahir: "1985-01-14", pangkat: "Serka",          mkg: 218, gapok: 3248500, istri: true,  anak: 2, ubah: [{ bulan: 4, pangkat: "Serma", gapok: 3466400 }] },
+  { id: 2,  nama: "Bayu Saputra",      nik: "3273020202900012", unor: "TNI AD", nrp: "31130456780290",     satker: "KODAM III/SILIWANGI",      tglLahir: "1990-02-02", pangkat: "Kopda",          mkg: 158, gapok: 2613700, istri: true,  anak: 1, ubah: [{ bulan: 7, gapok: 2695800 }] },
+  { id: 3,  nama: "Dimas Nugroho",     nik: "3578030303880013", unor: "TNI AL", nrp: "18765/P",            satker: "KOARMADA II",              tglLahir: "1988-03-21", pangkat: "Kapten Laut",    mkg: 170, gapok: 4189200, istri: true,  anak: 2, ubah: [{ bulan: 10, pangkat: "Mayor Laut", gapok: 4573200 }] },
+  { id: 4,  nama: "Eko Wibowo",        nik: "3172040404920014", unor: "TNI AL", nrp: "104523",             satker: "LANTAMAL III",             tglLahir: "1992-04-09", pangkat: "Sertu",          mkg: 134, gapok: 2856400, istri: false, anak: 0, ubah: [] },
+  { id: 5,  nama: "Fajar Ramadhan",    nik: "3374050505870015", unor: "TNI AU", nrp: "532871",             satker: "LANUD ADI SOEMARMO",       tglLahir: "1987-05-30", pangkat: "Serka",          mkg: 192, gapok: 3150800, istri: true,  anak: 1, ubah: [{ bulan: 3, gapok: 3249900 }] },
+  { id: 6,  nama: "Gilang Mahendra",   nik: "3671060606830016", unor: "TNI AU", nrp: "521904",             satker: "KOOPSUD I",                tglLahir: "1983-06-12", pangkat: "Letkol Pnb",     mkg: 242, gapok: 5146100, istri: true,  anak: 2, ubah: [] },
+  { id: 7,  nama: "Hendra Kurniawan",  nik: "3174070707800017", unor: "POLRI",  nrp: "80070452",           satker: "POLDA METRO JAYA",         tglLahir: "1980-07-17", pangkat: "Aipda",          mkg: 290, gapok: 3919600, istri: true,  anak: 2, ubah: [{ bulan: 7, pangkat: "Aiptu", gapok: 4083200 }] },
+  { id: 8,  nama: "Indah Permatasari", nik: "3275084808940018", unor: "POLRI",  nrp: "94080716",           satker: "POLDA JAWA BARAT",         tglLahir: "1994-08-08", pangkat: "Briptu",         mkg: 120, gapok: 2735300, istri: false, anak: 0, ubah: [{ bulan: 1, gapok: 2735300 }, { bulan: 8, pangkat: "Brigadir", gapok: 2904500 }] },
+  { id: 9,  nama: "Joko Susilo",       nik: "3374090909780019", unor: "POLRI",  nrp: "78090338",           satker: "POLDA JAWA TENGAH",        tglLahir: "1978-09-25", pangkat: "AKP",            mkg: 314, gapok: 4780600, istri: true,  anak: 1, ubah: [] },
+  { id: 10, nama: "Kartika Dewi",      nik: "3171105010860020", unor: "KEMHAN", nrp: "198610102010122001", satker: "BARANAHAN KEMHAN",         tglLahir: "1986-10-10", pangkat: "Penata (III/c)", mkg: 181, gapok: 3774200, istri: false, anak: 0, ubah: [{ bulan: 4, pangkat: "Penata Tk.I (III/d)", gapok: 3933800 }] },
+  { id: 11, nama: "Lukman Hakim",      nik: "3276111111820021", unor: "KEMHAN", nrp: "198211112006041002", satker: "SEKRETARIAT JENDERAL",     tglLahir: "1982-11-11", pangkat: "Pembina (IV/a)", mkg: 236, gapok: 4395700, istri: true,  anak: 2, ubah: [{ bulan: 4, gapok: 4534200 }] },
+  { id: 12, nama: "Maya Anggraini",    nik: "3175125212950022", unor: "KEMHAN", nrp: "199512122020122003", satker: "BADIKLAT KEMHAN",          tglLahir: "1995-12-12", pangkat: "Penata Muda (III/a)", mkg: 61, gapok: 2942600, istri: false, anak: 0, ubah: [{ bulan: 11, gapok: 3035300 }] }
+];

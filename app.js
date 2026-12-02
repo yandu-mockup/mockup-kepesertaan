@@ -14992,7 +14992,7 @@ Object.keys(RM_LAYAR).forEach(scr => {
 /* ===========================================================================
    IURAN PREMI — 5 sub modul (layar "ip-…")
    ---------------------------------------------------------------------------
-   ip-daftar  Daftar Premi JKK dan JKm       (otomatis; Detail = tab JKK / JKm)
+   ip-daftar  Daftar Premi JKK dan JKm       (per peserta; Detail = riwayat iuran)
    ip-hitung  Perhitungan Premi JKK dan JKm  (otomatis; Generate Ulang)
    ip-ba      BA Rekonsiliasi                (unggah; pencairan vs realisasi)
    ip-tht     Penerimaan Premi THT dan AIP   (unggah)
@@ -15054,16 +15054,28 @@ const ipUrut = rows => rows.sort((a, b) => b.tahun - a.tahun || b.bulan - a.bula
 const ipKunci = (t, b, jenis) => `${ipPeriodeKey(t, b)}-${jenis || ""}`;
 
 /* ------------------------------------------------------------- 1. Daftar Premi */
-const ipDaftar = { aktif: null, tab: "jkk" };
+const ipPager = { hal: 1, per: 10 };
 const IP_TAB = [
-  { k: "jkk", tab: "JKK", nama: "Jaminan Kecelakaan Kerja (JKK)" },
-  { k: "jkm", tab: "JKm", nama: "Jaminan Kematian (JKm)" }
+  { k: "jkk", tab: "JKK" },
+  { k: "jkm", tab: "JKm" }
 ];
-/* Baris UNOR di detail: [label, jenis peserta pada rpBaris()] */
-const IP_UNOR = [
-  ["TNI", "PRAJURIT"], ["POLRI", "ANGGOTA POLRI"], ["PNS Kemhan", "PNS KEMHAN"],
-  ["PNS Polri", "PNS POLRI"], ["PPPK Kemhan", "PPPK KEMHAN"], ["PPPK Polri", "PPPK POLRI"]
-];
+/* Riwayat iuran satu peserta, satu baris per periode (terbaru di atas). */
+function ipRiwayat(p) {
+  const T = IURAN_PREMI_TARIF_THT_AIP, persen = (n, per10rb) => Math.round(n * per10rb / 10000);
+  return IURAN_PREMI_PERIODE.map(([tahun, bulan]) => {
+    let { pangkat, gapok } = p;
+    p.ubah.filter(u => u.bulan <= bulan).forEach(u => { pangkat = u.pangkat || pangkat; gapok = u.gapok || gapok; });
+    const mkg = p.mkg + (tahun - 2026) * 12 + bulan - 1;
+    const tIstri = p.istri ? persen(gapok, 1000) : 0, tAnak = persen(gapok, 200 * Math.min(p.anak, 2));
+    const gross = gapok + tIstri + tAnak;
+    return { p, tahun, bulan, pangkat, mkg: `${Math.floor(mkg / 12)} th ${mkg % 12} bl`, gapok, tIstri, tAnak,
+      jkk: persen(gapok, REKAP_PREMI_TARIF.jkk), jkm: persen(gapok, REKAP_PREMI_TARIF.jkm),
+      tht: persen(gross, T.tht), aip: persen(gross, T.aip) };
+  });
+}
+const ipTgl = iso => iso.split("-").reverse().join("/");
+const ipAngkaSel = r => ["gapok", "tIstri", "tAnak", "jkk", "jkm", "tht", "aip"]
+  .map(k => `<td ${ipKanan}>${lapAngka(r[k])}</td>`).join("");
 
 function ipDaftarView(view) {
   $("#ip-daftar-list-view").style.display   = view === "list" ? "" : "none";
@@ -15075,30 +15087,25 @@ function ipDaftarView(view) {
   window.scrollTo({ top: 0, behavior: "instant" });
 }
 function ipRenderDaftar() {
-  const rows = ipFilter("daftar", ipPeriodeRows());
-  $("#ip-daftar-body").innerHTML = rows.length ? rows.map(r => `<tr>
-      <td><button class="btn btn-info btn-sm" data-ip-detail="${r.tahun}-${r.bulan}">Detail</button></td>
-      <td class="t-strong">Triwulan ${ipTriwulan(r.bulan)}</td><td>${BULAN_ID[r.bulan - 1]}</td><td>${r.tahun}</td></tr>`).join("") : ipKosong(4);
-  $("#ip-daftar-note").textContent = `${rows.length} periode ditampilkan`;
+  const semua = IURAN_PREMI_PESERTA.flatMap(ipRiwayat).sort((a, b) => b.tahun - a.tahun || b.bulan - a.bulan || a.p.id - b.p.id);
+  const pg = pagerPotong(ipFilter("daftar", semua), ipPager);
+  $("#ip-daftar-body").innerHTML = pg.hal.length ? pg.hal.map(r => `<tr>
+      <td class="stick-l"><button class="btn btn-info btn-sm" data-ip-detail="${r.p.id}">Detail</button></td>
+      <td>${r.tahun}</td><td>${BULAN_ID[r.bulan - 1]}</td><td class="t-strong">${esc(r.p.nama)}</td>
+      <td>${esc(r.p.nik)}</td><td>${esc(r.p.unor)}</td><td>${esc(r.p.nrp)}</td><td>${esc(r.p.satker)}</td>
+      <td>${ipTgl(r.p.tglLahir)}</td><td>${esc(r.pangkat)}</td><td>${r.mkg}</td>${ipAngkaSel(r)}</tr>`).join("") : ipKosong(18);
+  $("#ip-daftar-note").innerHTML = pagerNote(pg, "baris", "");
+  $("#ip-daftar-pager").innerHTML = pagerHtml(ipPager, pg, "data-ip-hal");
 }
-function ipRenderDetail() {
-  const [t, b] = ipDaftar.aktif, a = ipAgg(t, b), tab = IP_TAB.find(x => x.k === ipDaftar.tab);
-  const st = ipHitungState[ipPeriodeKey(t, b)];
+function ipRenderDetail(id) {
+  const p = IURAN_PREMI_PESERTA.find(x => x.id === id), rows = ipRiwayat(p);
   $("#ip-daftar-d-head").innerHTML = `
-    <h3 class="card-title" style="margin:0 0 6px">Premi JKK dan JKm</h3>
-    <div style="font-size:12.5px;color:var(--body)">Periode: <b class="t-strong">Triwulan ${ipTriwulan(b)}</b> · Bulan: <b class="t-strong">${BULAN_ID[b - 1]}</b> · Tahun: <b class="t-strong">${t}</b>
-      <span class="pill pill-ok" style="margin-left:8px">Terbentuk Otomatis</span></div>
-    <div style="font-size:11px;color:var(--muted);margin-top:4px">Versi perhitungan v${st.versi} · diperbarui ${esc(st.waktu)}</div>`;
-  $("#ip-daftar-tabs").innerHTML = IP_TAB.map(x => `<button class="tab ${x.k === tab.k ? "active" : ""}" data-ip-tab="${x.k}">${x.tab}</button>`).join("");
-  $("#ip-daftar-judul").textContent = `PREMI ${tab.nama.toUpperCase()} — ${ipLabel(t, b).toUpperCase()}`;
-
-  const baris = rpBaris(t, b);
-  const sel = x => `<td ${ipKanan}>${lapAngka(x.peserta)}</td><td ${ipKanan}>${lapAngka(x.gapok)}</td><td ${ipKanan}>${lapAngka(x[tab.k])}</td>`;
-  $("#ip-daftar-isi").innerHTML = `<div class="tbl-wrap"><table>
-    <thead><tr><th>UNOR</th><th ${ipKanan}>Peserta</th><th ${ipKanan}>Gaji Pokok</th><th ${ipKanan}>${tab.tab}</th></tr></thead>
-    <tbody>${IP_UNOR.map(([unor, jenis]) => `<tr><td class="t-strong">${esc(unor)}</td>${sel(rpAgg(baris.filter(r => r.jenis === jenis)))}</tr>`).join("")}
-      <tr style="background:var(--field)"><td class="t-strong">TOTAL</td>${sel(a).replace(/<td /g, '<td class="t-strong" ')}</tr>
-    </tbody></table></div>`;
+    <h3 class="card-title">Data Peserta</h3>
+    <div class="grid3">${[["Nama Peserta", p.nama], ["NIK", p.nik], ["NIP_NRP", p.nrp], ["UNOR", p.unor], ["Satuan Kerja", p.satker], ["Tgl Lahir", ipTgl(p.tglLahir)]]
+      .map(([l, v]) => `<div style="margin-bottom:12px"><div class="metric-lbl">${esc(l)}</div><div class="t-strong">${esc(v)}</div></div>`).join("")}</div>`;
+  $("#ip-daftar-riwayat-body").innerHTML = rows.map(r => `<tr>
+      <td>${r.tahun}</td><td class="t-strong">${BULAN_ID[r.bulan - 1]}</td><td>${esc(r.pangkat)}</td><td>${r.mkg}</td>${ipAngkaSel(r)}</tr>`).join("");
+  $("#ip-daftar-riwayat-note").textContent = `${rows.length} bulan ditampilkan`;
 }
 
 /* ------------------------------------------------------------- 2. Perhitungan */
@@ -15250,9 +15257,9 @@ function ipBukaUnggah(p) {
 /* ------------------------------------------------------------- pengikatan */
 document.addEventListener("click", e => {
   const det = e.target.closest("[data-ip-detail]");
-  if (det) { ipDaftar.aktif = det.dataset.ipDetail.split("-").map(Number); ipDaftar.tab = "jkk"; ipRenderDetail(); ipDaftarView("detail"); return; }
-  const tab = e.target.closest("[data-ip-tab]");
-  if (tab) { ipDaftar.tab = tab.dataset.ipTab; ipRenderDetail(); return; }
+  if (det) { ipRenderDetail(+det.dataset.ipDetail); ipDaftarView("detail"); return; }
+  const hal = e.target.closest("[data-ip-hal]");
+  if (hal) { ipPager.hal = +hal.dataset.ipHal; ipRenderDaftar(); return; }
   const gen = e.target.closest("[data-ip-generate]");
   if (gen) {
     const [t, b] = gen.dataset.ipGenerate.split("-").map(Number);
@@ -15266,11 +15273,13 @@ document.addEventListener("click", e => {
 ["daftar", "hitung", "ba", "tht", "skp"].forEach(p => {
   ipIsiFilter(p);
   const render = { daftar: ipRenderDaftar, hitung: ipRenderHitung, ba: ipRenderBa, tht: () => ipRenderBerkas("tht"), skp: () => ipRenderBerkas("skp") }[p];
-  $(`#ip-${p}-btn-cari`).onclick = render;
-  $(`#ip-${p}-btn-reset`).onclick = () => { ipIsiFilter(p); render(); };
+  const dariAwal = () => { if (p === "daftar") ipPager.hal = 1; render(); };
+  $(`#ip-${p}-btn-cari`).onclick = dariAwal;
+  $(`#ip-${p}-btn-reset`).onclick = () => { ipIsiFilter(p); dariAwal(); };
   render();
 });
 ["ba", "tht", "skp"].forEach(p => { $(`#ip-${p}-btn-unggah`).onclick = () => ipBukaUnggah(p); });
+pasangPer("ip-daftar-per", ipPager, ipRenderDaftar);
 $("#ip-daftar-btn-kembali").onclick = () => ipDaftarView("list");
 $("#ip-daftar-btn-export").onclick = () => toast("Daftar premi diekspor.");
 ipDaftarView("list");

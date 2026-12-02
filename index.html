@@ -5712,12 +5712,18 @@
           <div class="card">
             <h3 class="card-title">Daftar Premi</h3>
             <div class="tbl-wrap">
-              <table>
-                <thead><tr><th>Aksi</th><th>Periode</th><th>Bulan</th><th>Tahun</th></tr></thead>
+              <table class="wide-table">
+                <thead><tr><th class="stick-l">Aksi</th><th>Tahun</th><th>Bulan</th><th>Nama Peserta</th><th>NIK</th><th>UNOR</th><th>NIP_NRP</th><th>Satuan Kerja</th><th>Tgl Lahir</th><th>Pangkat</th><th>MKG</th><th style="text-align:right">Gaji Pokok</th><th style="text-align:right">Tunjangan Istri</th><th style="text-align:right">Tunjangan Anak</th><th style="text-align:right">JKK</th><th style="text-align:right">JKM</th><th style="text-align:right">THT</th><th style="text-align:right">AIP</th></tr></thead>
                 <tbody id="ip-daftar-body"></tbody>
               </table>
             </div>
-            <div class="tbl-note" id="ip-daftar-note"></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;flex-wrap:wrap;gap:10px">
+              <div class="tbl-note" id="ip-daftar-note" style="margin:0"></div>
+              <div style="display:flex;align-items:center;gap:8px">
+                <select class="inp" id="ip-daftar-per" aria-label="Baris per halaman" style="width:64px;height:30px;padding:0 6px;font-size:11px"><option>10</option><option>25</option><option>50</option></select>
+                <div id="ip-daftar-pager" style="display:flex;gap:4px"></div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -5726,17 +5732,22 @@
             <div style="display:flex;align-items:center;gap:16px">
               <button class="btn btn-ghost" id="ip-daftar-btn-kembali">← Kembali</button>
               <div>
-                <h1 class="page-title">Detail Premi JKK dan JKm</h1>
-                <div class="page-sub">Rincian premi per UNOR. Hanya peserta berstatus aktif yang dihitung.</div>
+                <h1 class="page-title">Detail Iuran Premi</h1>
+                <div class="page-sub">Data peserta dan riwayat iuran premi JKK, JKM, THT, dan AIP per bulan.</div>
               </div>
             </div>
             <button class="btn btn-ghost" id="ip-daftar-btn-export">⤓ Export</button>
           </div>
           <div class="card" id="ip-daftar-d-head"></div>
           <div class="card">
-            <div class="tabs" id="ip-daftar-tabs"></div>
-            <h3 class="card-title" id="ip-daftar-judul"></h3>
-            <div id="ip-daftar-isi"></div>
+            <h3 class="card-title">Riwayat Iuran Premi</h3>
+            <div class="tbl-wrap">
+              <table>
+                <thead><tr><th>Tahun</th><th>Bulan</th><th>Pangkat</th><th>MKG</th><th style="text-align:right">Gaji Pokok</th><th style="text-align:right">Tunjangan Istri</th><th style="text-align:right">Tunjangan Anak</th><th style="text-align:right">JKK</th><th style="text-align:right">JKM</th><th style="text-align:right">THT</th><th style="text-align:right">AIP</th></tr></thead>
+                <tbody id="ip-daftar-riwayat-body"></tbody>
+              </table>
+            </div>
+            <div class="tbl-note" id="ip-daftar-riwayat-note"></div>
           </div>
         </div>
       </section>
