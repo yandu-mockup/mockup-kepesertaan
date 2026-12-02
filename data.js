@@ -6830,18 +6830,18 @@ const IURAN_PREMI_TAHUN = [2026];
 const IURAN_PREMI_PERIODE = [   /* [tahun, bulan]; terbaru di atas */
   [2026, 11], [2026, 10], [2026, 9], [2026, 8], [2026, 7], [2026, 6], [2026, 5], [2026, 4], [2026, 3], [2026, 2], [2026, 1]
 ];
-/* BA Rekonsiliasi: faktor = pencairan iuran ÷ realisasi kepesertaan (1 = sesuai). */
+/* BA Rekonsiliasi yang sudah diunggah. */
 const IURAN_PREMI_BA = [   /* jenis: "jkk" | "jkm" — satu BA per jenis iuran per periode */
-  { jenis: "jkk", tahun: 2026, bulan: 9, nomorBa: "BA/REK-JKK/IX/2026",   tglBa: "2026-10-12", faktor: 1,      berkas: "BA Rekonsiliasi JKK Sep 2026.pdf", diunggah: "13/10/2026 10.15" },
-  { jenis: "jkm", tahun: 2026, bulan: 9, nomorBa: "BA/REK-JKm/IX/2026",   tglBa: "2026-10-12", faktor: 1,      berkas: "BA Rekonsiliasi JKm Sep 2026.pdf", diunggah: "13/10/2026 10.22" },
-  { jenis: "jkk", tahun: 2026, bulan: 8, nomorBa: "BA/REK-JKK/VIII/2026", tglBa: "2026-09-10", faktor: 0.9984, berkas: "BA Rekonsiliasi JKK Ags 2026.pdf", diunggah: "11/09/2026 09.40" },
-  { jenis: "jkm", tahun: 2026, bulan: 8, nomorBa: "BA/REK-JKm/VIII/2026", tglBa: "2026-09-10", faktor: 1,      berkas: "BA Rekonsiliasi JKm Ags 2026.pdf", diunggah: "11/09/2026 09.48" },
-  { jenis: "jkk", tahun: 2026, bulan: 7, nomorBa: "BA/REK-JKK/VII/2026",  tglBa: "2026-08-11", faktor: 1,      berkas: "BA Rekonsiliasi JKK Jul 2026.pdf", diunggah: "12/08/2026 14.05" },
-  { jenis: "jkm", tahun: 2026, bulan: 7, nomorBa: "BA/REK-JKm/VII/2026",  tglBa: "2026-08-11", faktor: 1,      berkas: "BA Rekonsiliasi JKm Jul 2026.pdf", diunggah: "12/08/2026 14.12" },
-  { jenis: "jkk", tahun: 2026, bulan: 6, nomorBa: "BA/REK-JKK/VI/2026",   tglBa: "2026-07-10", faktor: 1,      berkas: "BA Rekonsiliasi JKK Jun 2026.pdf", diunggah: "10/07/2026 11.20" },
-  { jenis: "jkm", tahun: 2026, bulan: 6, nomorBa: "BA/REK-JKm/VI/2026",   tglBa: "2026-07-10", faktor: 1.0012, berkas: "BA Rekonsiliasi JKm Jun 2026.pdf", diunggah: "10/07/2026 11.28" },
-  { jenis: "jkk", tahun: 2026, bulan: 5, nomorBa: "BA/REK-JKK/V/2026",    tglBa: "2026-06-09", faktor: 1,      berkas: "BA Rekonsiliasi JKK Mei 2026.pdf", diunggah: "10/06/2026 08.55" },
-  { jenis: "jkm", tahun: 2026, bulan: 5, nomorBa: "BA/REK-JKm/V/2026",    tglBa: "2026-06-09", faktor: 1,      berkas: "BA Rekonsiliasi JKm Mei 2026.pdf", diunggah: "10/06/2026 09.02" }
+  { jenis: "jkk", tahun: 2026, bulan: 9, nomorBa: "BA/REK-JKK/IX/2026",   tglBa: "2026-10-12", berkas: "BA Rekonsiliasi JKK Sep 2026.pdf", diunggah: "13/10/2026 10.15" },
+  { jenis: "jkm", tahun: 2026, bulan: 9, nomorBa: "BA/REK-JKm/IX/2026",   tglBa: "2026-10-12", berkas: "BA Rekonsiliasi JKm Sep 2026.pdf", diunggah: "13/10/2026 10.22" },
+  { jenis: "jkk", tahun: 2026, bulan: 8, nomorBa: "BA/REK-JKK/VIII/2026", tglBa: "2026-09-10", berkas: "BA Rekonsiliasi JKK Ags 2026.pdf", diunggah: "11/09/2026 09.40" },
+  { jenis: "jkm", tahun: 2026, bulan: 8, nomorBa: "BA/REK-JKm/VIII/2026", tglBa: "2026-09-10", berkas: "BA Rekonsiliasi JKm Ags 2026.pdf", diunggah: "11/09/2026 09.48" },
+  { jenis: "jkk", tahun: 2026, bulan: 7, nomorBa: "BA/REK-JKK/VII/2026",  tglBa: "2026-08-11", berkas: "BA Rekonsiliasi JKK Jul 2026.pdf", diunggah: "12/08/2026 14.05" },
+  { jenis: "jkm", tahun: 2026, bulan: 7, nomorBa: "BA/REK-JKm/VII/2026",  tglBa: "2026-08-11", berkas: "BA Rekonsiliasi JKm Jul 2026.pdf", diunggah: "12/08/2026 14.12" },
+  { jenis: "jkk", tahun: 2026, bulan: 6, nomorBa: "BA/REK-JKK/VI/2026",   tglBa: "2026-07-10", berkas: "BA Rekonsiliasi JKK Jun 2026.pdf", diunggah: "10/07/2026 11.20" },
+  { jenis: "jkm", tahun: 2026, bulan: 6, nomorBa: "BA/REK-JKm/VI/2026",   tglBa: "2026-07-10", berkas: "BA Rekonsiliasi JKm Jun 2026.pdf", diunggah: "10/07/2026 11.28" },
+  { jenis: "jkk", tahun: 2026, bulan: 5, nomorBa: "BA/REK-JKK/V/2026",    tglBa: "2026-06-09", berkas: "BA Rekonsiliasi JKK Mei 2026.pdf", diunggah: "10/06/2026 08.55" },
+  { jenis: "jkm", tahun: 2026, bulan: 5, nomorBa: "BA/REK-JKm/V/2026",    tglBa: "2026-06-09", berkas: "BA Rekonsiliasi JKm Mei 2026.pdf", diunggah: "10/06/2026 09.02" }
 ];
 const IURAN_PREMI_THT = [   /* BNBA THT dan AIP dari DIGIT Kemenkeu */
   { tahun: 2026, bulan: 10, berkas: "BNBA THT AIP 2026-10.xlsx", diunggah: "03/11/2026 09.10" },

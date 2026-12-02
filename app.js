@@ -14994,7 +14994,7 @@ Object.keys(RM_LAYAR).forEach(scr => {
    ---------------------------------------------------------------------------
    ip-daftar  Daftar Premi JKK dan JKm       (per peserta; Detail = riwayat iuran)
    ip-hitung  Perhitungan Premi JKK dan JKm  (otomatis; Generate Ulang)
-   ip-ba      BA Rekonsiliasi                (unggah; pencairan vs realisasi)
+   ip-ba      BA Rekonsiliasi                (unggah; per jenis iuran)
    ip-tht     Penerimaan Premi THT dan AIP   (unggah)
    ip-skp     SKP PFK                        (unggah)
    Premi dihitung dari rpBaris() (rekap premi di atas) — hanya peserta aktif.
@@ -15203,17 +15203,10 @@ function ipGenerate(t, b) {
 function ipUnduhBtn(berkas) { return `<button class="btn btn-info btn-sm" data-ip-unduh="${esc(berkas)}">⤓ Unduh</button>`; }
 function ipRenderBa() {
   const rows = ipFilter("ba", ipData.ba);
-  $("#ip-ba-body").innerHTML = rows.length ? rows.map(r => {
-    const real = ipAgg(r.tahun, r.bulan), premi = real[r.jenis];   /* premi sesuai jenis iuran BA */
-    const cair = r.faktor != null ? Math.round(premi * r.faktor) : null;   /* unggahan baru: nilai belum ada */
-    const sel = cair == null ? 0 : cair - premi;
-    return `<tr>
+  $("#ip-ba-body").innerHTML = rows.length ? rows.map(r => `<tr>
       <td class="t-strong">${ipJenisLabel(r.jenis)}</td><td>${BULAN_ID[r.bulan - 1]}</td><td>${r.tahun}</td><td>${esc(r.nomorBa)}</td>
-      <td ${ipKanan}>${cair == null ? "-" : ipRp(cair)}</td>
-      <td ${ipKanan}>${ipRp(premi)}<div class="hint" style="margin:0">${lapAngka(real.peserta)} peserta aktif</div></td>
-      <td ${ipKanan}>${sel === 0 ? "-" : (sel > 0 ? "+" : "−") + ipRp(Math.abs(sel))}</td>
-      <td>${ipUnduhBtn(r.berkas)}</td></tr>`;
-  }).join("") : ipKosong(8, "Belum ada BA Rekonsiliasi");
+      <td>${ipUnduhBtn(r.berkas)}</td></tr>`).join("")
+    : ipKosong(5, "Belum ada BA Rekonsiliasi");
   $("#ip-ba-note").textContent = `${rows.length} BA Rekonsiliasi ditampilkan`;
 }
 function ipRenderBerkas(p) {
