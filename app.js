@@ -15101,7 +15101,7 @@ function ipRenderDetail(id) {
   const p = IURAN_PREMI_PESERTA.find(x => x.id === id), rows = ipRiwayat(p);
   $("#ip-daftar-d-head").innerHTML = `
     <h3 class="card-title">Data Peserta</h3>
-    <div class="grid3">${[["Nama Peserta", p.nama], ["NIK", p.nik], ["NIP_NRP", p.nrp], ["UNOR", p.unor], ["Satuan Kerja", p.satker], ["Tgl Lahir", ipTgl(p.tglLahir)]]
+    <div class="grid3">${[["Nama Peserta", p.nama], ["NIK", p.nik], ["NIP_NRP", p.nrp], ["UNOR", p.unor], ["Satuan Kerja", p.satker], ["Tgl Lahir", ipTgl(p.tglLahir)], ["Pangkat", rows[0].pangkat]]
       .map(([l, v]) => `<div style="margin-bottom:12px"><div class="metric-lbl">${esc(l)}</div><div class="t-strong">${esc(v)}</div></div>`).join("")}</div>`;
   $("#ip-daftar-riwayat-body").innerHTML = rows.map(r => `<tr>
       <td>${r.tahun}</td><td class="t-strong">${BULAN_ID[r.bulan - 1]}</td><td>${esc(r.pangkat)}</td><td>${r.mkg}</td>${ipAngkaSel(r)}</tr>`).join("");
