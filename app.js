@@ -15250,7 +15250,7 @@ function ipBukaBnbaDetail(t, b) {
   $("#ip-tht-d-sub").textContent = `Periode ${ipTriwulanRomawi(b)} · ${ipLabel(t, b)}`;
   $("#ip-tht-berkas-body").innerHTML = rows.map(r => `<tr>
       <td><button class="btn btn-info btn-sm" data-ip-lihat="${ipData.tht.indexOf(r)}">Lihat</button></td>
-      <td class="t-strong">${esc(r.berkas)}</td><td>${esc(r.diunggah)}</td></tr>`).join("");
+      <td>${BULAN_ID[r.bulan - 1]}</td><td>${r.tahun}</td><td class="t-strong">${esc(r.berkas)}</td><td>${esc(r.diunggah)}</td></tr>`).join("");
   $("#ip-tht-berkas-note").textContent = `${rows.length} berkas ditampilkan`;
   ipBnbaView("detail");
 }
