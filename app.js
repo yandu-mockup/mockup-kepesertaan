@@ -15031,6 +15031,7 @@ function ipIsiFilter(p) {
   }
 }
 const ipTriwulan = b => Math.ceil(b / 3);
+const ipTriwulanRomawi = b => `Triwulan ${["I", "II", "III", "IV"][ipTriwulan(b) - 1]}`;
 /* Pilihan bulan; bila triwulan dipilih, hanya bulan dalam triwulan itu. */
 function ipIsiBulan(p, triwulan) {
   const el = $(`#ip-${p}-f-bulan`), lama = el.value;
@@ -15238,14 +15239,14 @@ function ipRenderBnba() {
   const rows = ipFilter("tht", periode);
   $("#ip-tht-body").innerHTML = rows.length ? rows.map(r => `<tr>
       <td><button class="btn btn-info btn-sm" data-ip-bnba="${r.tahun}-${r.bulan}">Detail</button></td>
-      <td class="t-strong">${esc(ipLabel(r.tahun, r.bulan))}</td><td>${r.tahun}</td><td>${BULAN_ID[r.bulan - 1]}</td>
+      <td class="t-strong">${ipTriwulanRomawi(r.bulan)}</td><td>${r.tahun}</td><td>${BULAN_ID[r.bulan - 1]}</td>
       <td>${ipBerkasPeriode(r.tahun, r.bulan).length} berkas</td></tr>`).join("") : ipKosong(5, "Belum ada berkas");
   $("#ip-tht-note").textContent = `${rows.length} periode ditampilkan`;
 }
 function ipBukaBnbaDetail(t, b) {
   ipBnba.periode = [t, b];
   const rows = ipBerkasPeriode(t, b);
-  $("#ip-tht-d-sub").textContent = `Periode ${ipLabel(t, b)}`;
+  $("#ip-tht-d-sub").textContent = `Periode ${ipTriwulanRomawi(b)} · ${ipLabel(t, b)}`;
   $("#ip-tht-berkas-body").innerHTML = rows.map(r => `<tr>
       <td><button class="btn btn-info btn-sm" data-ip-lihat="${ipData.tht.indexOf(r)}">Lihat</button></td>
       <td class="t-strong">${esc(r.berkas)}</td><td>${esc(r.diunggah)}</td></tr>`).join("");
@@ -15268,7 +15269,7 @@ function ipLihatBnba(i) {
   const berkas = ipData.tht[i], baris = ipBarisBnba(berkas);
   const uang = ["GAPOK", "TISTRI", "TANAK", "IWP"];
   const gaya = k => (uang.includes(k) ? ` ${ipKanan}` : "");
-  $("#ip-tht-l-sub").textContent = `${berkas.berkas} · periode ${ipLabel(berkas.tahun, berkas.bulan)}`;
+  $("#ip-tht-l-sub").textContent = `${berkas.berkas} · ${ipTriwulanRomawi(berkas.bulan)} · ${ipLabel(berkas.tahun, berkas.bulan)}`;
   $("#ip-tht-isi-head").innerHTML = `<tr>${IURAN_PREMI_KOLOM_BNBA.map(k => `<th${gaya(k)}>${k}</th>`).join("")}</tr>`;
   $("#ip-tht-isi-body").innerHTML = baris.map(b => `<tr>${b.map((v, n) => {
     const k = IURAN_PREMI_KOLOM_BNBA[n];
