@@ -15026,12 +15026,13 @@ function ipIsiFilter(p) {
   if (jn) jn.innerHTML = `<option value="">Semua Jenis</option>` + ipOpsiJenis();
   const per = $(`#ip-${p}-f-periode`);   /* Daftar Premi dan Perhitungan Premi */
   if (per) {
-    per.innerHTML = `<option value="">Semua Periode</option>` + [1, 2, 3, 4].map(q => `<option value="${q}">Triwulan ${q}</option>`).join("");
+    per.innerHTML = `<option value="">Semua Periode</option>` + [1, 2, 3, 4].map(q => `<option value="${q}">${ipNamaTriwulan(q)}</option>`).join("");
     per.onchange = () => ipIsiBulan(p, +per.value);
   }
 }
 const ipTriwulan = b => Math.ceil(b / 3);
-const ipTriwulanRomawi = b => `Triwulan ${["I", "II", "III", "IV"][ipTriwulan(b) - 1]}`;
+const ipNamaTriwulan = q => `Triwulan ${["I", "II", "III", "IV"][q - 1]}`;
+const ipTriwulanRomawi = b => ipNamaTriwulan(ipTriwulan(b));
 /* Pilihan bulan; bila triwulan dipilih, hanya bulan dalam triwulan itu. */
 function ipIsiBulan(p, triwulan) {
   const el = $(`#ip-${p}-f-bulan`), lama = el.value;
@@ -15098,7 +15099,7 @@ const IP_KRITERIA = [
   { k: "unor",    label: "UNOR",         ambil: r => r.p.unor, opsi: () => [...new Set(IURAN_PREMI_PESERTA.map(p => p.unor))].map(u => [u, u]) },
   { k: "satker",  label: "Satuan Kerja", ambil: r => r.p.satker },
   { k: "pangkat", label: "Pangkat",      ambil: r => r.pangkat },
-  { k: "periode", label: "Periode",      ambil: r => ipTriwulan(r.bulan), opsi: () => [1, 2, 3, 4].map(q => [q, `Triwulan ${q}`]) },
+  { k: "periode", label: "Periode",      ambil: r => ipTriwulan(r.bulan), opsi: () => [1, 2, 3, 4].map(q => [q, ipNamaTriwulan(q)]) },
   { k: "bulan",   label: "Bulan",        ambil: r => r.bulan, opsi: () => BULAN_ID.map((n, i) => [i + 1, n]) },
   { k: "tahun",   label: "Tahun",        ambil: r => r.tahun, opsi: () => IURAN_PREMI_TAHUN.map(t => [t, t]) }
 ];
@@ -15166,7 +15167,7 @@ function ipRenderHitung() {
     const st = ipHitungState[ipPeriodeKey(r.tahun, r.bulan)];
     return `<tr>
       <td><button class="btn btn-ghost btn-sm" data-ip-generate="${r.tahun}-${r.bulan}">↻ Generate Ulang</button></td>
-      <td class="t-strong">Triwulan ${ipTriwulan(r.bulan)}</td><td>${r.tahun}</td><td>${BULAN_ID[r.bulan - 1]}</td>
+      <td class="t-strong">${ipTriwulanRomawi(r.bulan)}</td><td>${r.tahun}</td><td>${BULAN_ID[r.bulan - 1]}</td>
       <td>${esc(st.waktu)}</td></tr>`;
   }).join("") : ipKosong(5);
   $("#ip-hitung-note").textContent = `${rows.length} periode ditampilkan`;
@@ -15214,7 +15215,7 @@ function ipRenderBa() {
 function ipRenderBerkas(p) {
   const rows = ipFilter(p, ipData[p]);
   $(`#ip-${p}-body`).innerHTML = rows.length ? rows.map(r => `<tr>
-      <td class="t-strong">${esc(ipLabel(r.tahun, r.bulan))}</td><td>${r.tahun}</td><td>${BULAN_ID[r.bulan - 1]}</td>
+      <td class="t-strong">${ipTriwulanRomawi(r.bulan)}</td><td>${r.tahun}</td><td>${BULAN_ID[r.bulan - 1]}</td>
       <td>${esc(r.berkas)}</td><td>${esc(r.diunggah)}</td><td>${ipUnduhBtn(r.berkas)}</td></tr>`).join("")
     : ipKosong(6, "Belum ada berkas");
   $(`#ip-${p}-note`).textContent = `${rows.length} periode ditampilkan`;
