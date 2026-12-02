@@ -5697,15 +5697,11 @@
           </div>
 
           <div class="card">
-            <h3 class="card-title">Filter</h3>
-            <div class="grid3">
-              <div class="field" style="margin-bottom:0"><label class="fl caps" for="ip-daftar-f-periode">Periode</label><select class="inp" id="ip-daftar-f-periode"></select></div>
-              <div class="field" style="margin-bottom:0"><label class="fl caps" for="ip-daftar-f-bulan">Bulan</label><select class="inp" id="ip-daftar-f-bulan"></select></div>
-              <div class="field" style="margin-bottom:0"><label class="fl caps" for="ip-daftar-f-tahun">Tahun</label><select class="inp" id="ip-daftar-f-tahun"></select></div>
-            </div>
+            <div id="ip-daftar-kriteria"></div>
+            <button class="btn btn-info btn-sm" id="ip-daftar-tambah">+ Tambah Filter</button>
             <div class="form-actions">
               <button class="btn btn-ghost" id="ip-daftar-btn-reset">↺ Reset</button>
-              <button class="btn btn-primary" id="ip-daftar-btn-cari">⌕ Tampilkan</button>
+              <button class="btn btn-primary" id="ip-daftar-btn-cari">⌕ Cari</button>
             </div>
           </div>
 
@@ -5736,7 +5732,6 @@
                 <div class="page-sub">Data peserta dan riwayat iuran premi JKK, JKM, THT, dan AIP per bulan.</div>
               </div>
             </div>
-            <button class="btn btn-ghost" id="ip-daftar-btn-export">⤓ Export</button>
           </div>
           <div class="card" id="ip-daftar-d-head"></div>
           <div class="card">

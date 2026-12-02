@@ -15086,9 +15086,58 @@ function ipDaftarView(view) {
     : `${awal}<b>Daftar Premi JKK dan JKm</b>`;
   window.scrollTo({ top: 0, behavior: "instant" });
 }
+/* Filter bergaya "Daftar Peserta": tiap baris = { f: kunci filter, v: nilai }.
+   Semua baris digabung dengan DAN. Baris berpilihan (opsi) dicocokkan persis,
+   sisanya dicari sebagian teks. */
+const IP_KRITERIA = [
+  { k: "nama",    label: "Nama Peserta", ambil: r => r.p.nama },
+  { k: "nik",     label: "NIK",          ambil: r => r.p.nik },
+  { k: "nrp",     label: "NIP_NRP",      ambil: r => r.p.nrp },
+  { k: "unor",    label: "UNOR",         ambil: r => r.p.unor, opsi: () => [...new Set(IURAN_PREMI_PESERTA.map(p => p.unor))].map(u => [u, u]) },
+  { k: "satker",  label: "Satuan Kerja", ambil: r => r.p.satker },
+  { k: "pangkat", label: "Pangkat",      ambil: r => r.pangkat },
+  { k: "periode", label: "Periode",      ambil: r => ipTriwulan(r.bulan), opsi: () => [1, 2, 3, 4].map(q => [q, `Triwulan ${q}`]) },
+  { k: "bulan",   label: "Bulan",        ambil: r => r.bulan, opsi: () => BULAN_ID.map((n, i) => [i + 1, n]) },
+  { k: "tahun",   label: "Tahun",        ambil: r => r.tahun, opsi: () => IURAN_PREMI_TAHUN.map(t => [t, t]) }
+];
+const ipKriteriaAwal = () => [{ f: "nama", v: "" }];
+const ipKriteriaDef = k => IP_KRITERIA.find(x => x.k === k);
+let ipKriteria = ipKriteriaAwal();   /* isian di layar */
+let ipTerapan = ipKriteriaAwal();    /* yang dipakai tabel; berubah saat Cari */
+
+function ipRenderKriteria() {
+  $("#ip-daftar-kriteria").innerHTML = ipKriteria.map((k, i) => {
+    const d = ipKriteriaDef(k.f);
+    const isian = d.opsi
+      ? `<select class="inp" data-ip-k-v="${i}" aria-label="${d.label}" style="flex:1;width:auto"><option value="">Semua ${d.label}</option>${
+          d.opsi().map(([v, l]) => `<option value="${esc(String(v))}"${String(v) === k.v ? " selected" : ""}>${esc(String(l))}</option>`).join("")}</select>`
+      : `<div class="search-box" style="max-width:none"><span>⌕</span><input data-ip-k-v="${i}" aria-label="${d.label}" value="${esc(k.v)}" placeholder="Cari ${d.label}..."></div>`;
+    return `<div class="filter-row">
+      <select class="inp" data-ip-k-f="${i}" aria-label="Jenis filter" style="width:220px">${IP_KRITERIA.map(x => `<option value="${x.k}"${x.k === k.f ? " selected" : ""}>${x.label}</option>`).join("")}</select>
+      ${isian}
+      <button class="btn btn-ghost btn-sm" data-ip-k-hapus="${i}" title="Hapus filter"${ipKriteria.length === 1 ? " disabled" : ""}>×</button>
+    </div>`;
+  }).join("");
+  $("#ip-daftar-tambah").disabled = ipKriteria.length >= IP_KRITERIA.length;
+}
+function ipBacaKriteria() {
+  $$("[data-ip-k-v]").forEach(el => { ipKriteria[+el.dataset.ipKV].v = el.value.trim(); });
+}
+function ipCari() {
+  ipBacaKriteria();
+  ipTerapan = ipKriteria.map(k => ({ ...k }));
+  ipPager.hal = 1;
+  ipRenderDaftar();
+}
+const ipCocok = r => ipTerapan.every(k => {
+  if (!k.v) return true;
+  const d = ipKriteriaDef(k.f), nilai = String(d.ambil(r));
+  return d.opsi ? nilai === k.v : nilai.toLowerCase().includes(k.v.toLowerCase());
+});
+
 function ipRenderDaftar() {
   const semua = IURAN_PREMI_PESERTA.flatMap(ipRiwayat).sort((a, b) => b.tahun - a.tahun || b.bulan - a.bulan || a.p.id - b.p.id);
-  const pg = pagerPotong(ipFilter("daftar", semua), ipPager);
+  const pg = pagerPotong(semua.filter(ipCocok), ipPager);
   $("#ip-daftar-body").innerHTML = pg.hal.length ? pg.hal.map(r => `<tr>
       <td class="stick-l"><button class="btn btn-info btn-sm" data-ip-detail="${r.p.id}">Detail</button></td>
       <td>${r.tahun}</td><td>${BULAN_ID[r.bulan - 1]}</td><td class="t-strong">${esc(r.p.nama)}</td>
@@ -15270,16 +15319,43 @@ document.addEventListener("click", e => {
   const unduh = e.target.closest("[data-ip-unduh]");
   if (unduh) toast(`${unduh.dataset.ipUnduh} diunduh.`);
 });
-["daftar", "hitung", "ba", "tht", "skp"].forEach(p => {
+["hitung", "ba", "tht", "skp"].forEach(p => {
   ipIsiFilter(p);
-  const render = { daftar: ipRenderDaftar, hitung: ipRenderHitung, ba: ipRenderBa, tht: () => ipRenderBerkas("tht"), skp: () => ipRenderBerkas("skp") }[p];
-  const dariAwal = () => { if (p === "daftar") ipPager.hal = 1; render(); };
-  $(`#ip-${p}-btn-cari`).onclick = dariAwal;
-  $(`#ip-${p}-btn-reset`).onclick = () => { ipIsiFilter(p); dariAwal(); };
+  const render = { hitung: ipRenderHitung, ba: ipRenderBa, tht: () => ipRenderBerkas("tht"), skp: () => ipRenderBerkas("skp") }[p];
+  $(`#ip-${p}-btn-cari`).onclick = render;
+  $(`#ip-${p}-btn-reset`).onclick = () => { ipIsiFilter(p); render(); };
   render();
 });
 ["ba", "tht", "skp"].forEach(p => { $(`#ip-${p}-btn-unggah`).onclick = () => ipBukaUnggah(p); });
 pasangPer("ip-daftar-per", ipPager, ipRenderDaftar);
 $("#ip-daftar-btn-kembali").onclick = () => ipDaftarView("list");
-$("#ip-daftar-btn-export").onclick = () => toast("Daftar premi diekspor.");
+
+/* Filter Daftar Premi */
+$("#ip-daftar-tambah").onclick = () => {
+  ipBacaKriteria();
+  const belum = IP_KRITERIA.find(x => !ipKriteria.some(k => k.f === x.k));
+  ipKriteria.push({ f: belum.k, v: "" });
+  ipRenderKriteria();
+};
+$("#ip-daftar-btn-cari").onclick = ipCari;
+$("#ip-daftar-btn-reset").onclick = () => { ipKriteria = ipKriteriaAwal(); ipRenderKriteria(); ipCari(); };
+$("#ip-daftar-kriteria").addEventListener("click", e => {
+  const hapus = e.target.closest("[data-ip-k-hapus]");
+  if (!hapus) return;
+  ipBacaKriteria();
+  ipKriteria.splice(+hapus.dataset.ipKHapus, 1);
+  ipRenderKriteria();
+});
+$("#ip-daftar-kriteria").addEventListener("change", e => {
+  const jenis = e.target.closest("[data-ip-k-f]");
+  if (!jenis) return;
+  ipBacaKriteria();
+  ipKriteria[+jenis.dataset.ipKF] = { f: jenis.value, v: "" };   /* ganti jenis → isian dikosongkan */
+  ipRenderKriteria();
+});
+$("#ip-daftar-kriteria").addEventListener("keydown", e => {
+  if (e.key === "Enter" && e.target.matches("input[data-ip-k-v]")) ipCari();
+});
+ipRenderKriteria();
+ipRenderDaftar();
 ipDaftarView("list");
