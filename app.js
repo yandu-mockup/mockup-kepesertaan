@@ -15018,13 +15018,14 @@ IURAN_PREMI_PERIODE.forEach(([t, b]) => { ipHitungState[ipPeriodeKey(t, b)] = { 
 /* ------------------------------------------------------------- filter bersama */
 function ipIsiFilter(p) {
   $(`#ip-${p}-f-tahun`).innerHTML = `<option value="">Semua Tahun</option>` + IURAN_PREMI_TAHUN.map(t => `<option>${t}</option>`).join("");
-  $(`#ip-${p}-f-bulan`).innerHTML = "";   /* agar pilihan lama tidak terbawa saat Reset */
+  const bln = $(`#ip-${p}-f-bulan`);
+  if (bln) bln.innerHTML = "";   /* agar pilihan lama tidak terbawa saat Reset */
   ipIsiBulan(p);
   const no = $(`#ip-${p}-f-nomor`);
   if (no) no.value = "";
   const jn = $(`#ip-${p}-f-jenis`);   /* hanya BA Rekonsiliasi */
   if (jn) jn.innerHTML = `<option value="">Semua Jenis</option>` + ipOpsiJenis();
-  const per = $(`#ip-${p}-f-periode`);   /* Daftar Premi dan Perhitungan Premi */
+  const per = $(`#ip-${p}-f-periode`);   /* Perhitungan Premi dan Daftar BNBA */
   if (per) {
     per.innerHTML = `<option value="">Semua Periode</option>` + [1, 2, 3, 4].map(q => `<option value="${q}">${ipNamaTriwulan(q)}</option>`).join("");
     per.onchange = () => ipIsiBulan(p, +per.value);
@@ -15035,7 +15036,9 @@ const ipNamaTriwulan = q => `Triwulan ${["I", "II", "III", "IV"][q - 1]}`;
 const ipTriwulanRomawi = b => ipNamaTriwulan(ipTriwulan(b));
 /* Pilihan bulan; bila triwulan dipilih, hanya bulan dalam triwulan itu. */
 function ipIsiBulan(p, triwulan) {
-  const el = $(`#ip-${p}-f-bulan`), lama = el.value;
+  const el = $(`#ip-${p}-f-bulan`);
+  if (!el) return;   /* Daftar BNBA tidak punya filter Bulan */
+  const lama = el.value;
   el.innerHTML = `<option value="">Semua Bulan</option>` + BULAN_ID.map((n, i) =>
     (!triwulan || ipTriwulan(i + 1) === triwulan) ? `<option value="${i + 1}">${n}</option>` : "").join("");
   if (lama && (!triwulan || ipTriwulan(+lama) === triwulan)) el.value = lama;
@@ -15223,8 +15226,8 @@ function ipRenderBerkas(p) {
 const ipRenderBerkasAtauBa = p => (p === "ba" ? ipRenderBa() : p === "tht" ? ipRenderBnba() : ipRenderBerkas(p));
 
 /* ------------------------------------------------------------- 4. Daftar BNBA Premi THT dan AIP
-   Tiga tampilan: daftar periode → Detail (berkas yang diunggah) → Lihat (isi berkas). */
-const ipBnba = { periode: null };   /* [tahun, bulan] yang sedang dibuka */
+   Tiga tampilan: daftar per triwulan → Detail (berkas yang diunggah) → Lihat (isi berkas). */
+const ipBerkasTriwulan = (t, q) => ipData.tht.filter(r => r.tahun === t && ipTriwulan(r.bulan) === q);
 const ipBerkasPeriode = (t, b) => ipData.tht.filter(r => r.tahun === t && r.bulan === b);
 
 function ipBnbaView(view) {
@@ -15236,18 +15239,24 @@ function ipBnbaView(view) {
   window.scrollTo({ top: 0, behavior: "instant" });
 }
 function ipRenderBnba() {
-  const periode = ipPeriodeRows().filter(r => ipBerkasPeriode(r.tahun, r.bulan).length);
-  const rows = ipFilter("tht", periode);
-  $("#ip-tht-body").innerHTML = rows.length ? rows.map(r => `<tr>
-      <td><button class="btn btn-info btn-sm" data-ip-bnba="${r.tahun}-${r.bulan}">Detail</button></td>
-      <td class="t-strong">${ipTriwulanRomawi(r.bulan)}</td><td>${r.tahun}</td><td>${BULAN_ID[r.bulan - 1]}</td>
-      <td>${ipBerkasPeriode(r.tahun, r.bulan).length} berkas</td></tr>`).join("") : ipKosong(5, "Belum ada berkas");
+  const per = $("#ip-tht-f-periode").value, thn = $("#ip-tht-f-tahun").value;
+  /* satu baris per triwulan yang sudah ada berkasnya, terbaru di atas */
+  const grup = [];
+  ipData.tht.forEach(r => {
+    const q = ipTriwulan(r.bulan);
+    if (!grup.some(g => g.tahun === r.tahun && g.q === q)) grup.push({ tahun: r.tahun, q });
+  });
+  const rows = grup.sort((a, b) => b.tahun - a.tahun || b.q - a.q)
+    .filter(g => (!thn || g.tahun === +thn) && (!per || g.q === +per));
+  $("#ip-tht-body").innerHTML = rows.length ? rows.map(g => `<tr>
+      <td><button class="btn btn-info btn-sm" data-ip-bnba="${g.tahun}-${g.q}">Detail</button></td>
+      <td class="t-strong">${ipNamaTriwulan(g.q)}</td><td>${g.tahun}</td>
+      <td>${ipBerkasTriwulan(g.tahun, g.q).length} berkas</td></tr>`).join("") : ipKosong(4, "Belum ada berkas");
   $("#ip-tht-note").textContent = `${rows.length} periode ditampilkan`;
 }
-function ipBukaBnbaDetail(t, b) {
-  ipBnba.periode = [t, b];
-  const rows = ipBerkasPeriode(t, b);
-  $("#ip-tht-d-sub").textContent = `Periode ${ipTriwulanRomawi(b)} · ${ipLabel(t, b)}`;
+function ipBukaBnbaDetail(t, q) {
+  const rows = ipBerkasTriwulan(t, q);
+  $("#ip-tht-d-sub").textContent = `Periode ${ipNamaTriwulan(q)} · ${t}`;
   $("#ip-tht-berkas-body").innerHTML = rows.map(r => `<tr>
       <td><button class="btn btn-info btn-sm" data-ip-lihat="${ipData.tht.indexOf(r)}">Lihat</button></td>
       <td>${BULAN_ID[r.bulan - 1]}</td><td>${r.tahun}</td><td class="t-strong">${esc(r.berkas)}</td><td>${esc(r.diunggah)}</td></tr>`).join("");
