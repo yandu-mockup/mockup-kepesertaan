@@ -125,6 +125,7 @@ function go(id) {
   if (id === "upload-rekening") { urGotoList(); renderUploadRekening(); }
   if (id.startsWith("lap-")) renderLaporan(id);
   if (id === "ip-daftar") ipDaftarView("list");
+  if (id === "ip-tht") ipBnbaView("list");
   if (id === "rekap-premi") rpGotoView("rp", "list");
   if (id === "rekap-premi-verifikasi") rpGotoView("rv", "list");
   if (id.startsWith("rm-")) rmRender(id);
@@ -14995,7 +14996,7 @@ Object.keys(RM_LAYAR).forEach(scr => {
    ip-daftar  Daftar Premi JKK dan JKm       (per peserta; Detail = riwayat iuran)
    ip-hitung  Perhitungan Premi JKK dan JKm  (otomatis; Generate Ulang)
    ip-ba      BA Rekonsiliasi                (unggah; per jenis iuran)
-   ip-tht     Penerimaan Premi THT dan AIP   (unggah)
+   ip-tht     Daftar BNBA Premi THT dan AIP  (unggah; Detail → Lihat)
    ip-skp     SKP PFK                        (unggah)
    Premi dihitung dari rpBaris() (rekap premi di atas) — hanya peserta aktif.
    =========================================================================== */
@@ -15217,13 +15218,74 @@ function ipRenderBerkas(p) {
     : ipKosong(6, "Belum ada berkas");
   $(`#ip-${p}-note`).textContent = `${rows.length} periode ditampilkan`;
 }
-const ipRenderBerkasAtauBa = p => (p === "ba" ? ipRenderBa() : ipRenderBerkas(p));
+const ipRenderBerkasAtauBa = p => (p === "ba" ? ipRenderBa() : p === "tht" ? ipRenderBnba() : ipRenderBerkas(p));
+
+/* ------------------------------------------------------------- 4. Daftar BNBA Premi THT dan AIP
+   Tiga tampilan: daftar periode → Detail (berkas yang diunggah) → Lihat (isi berkas). */
+const ipBnba = { periode: null };   /* [tahun, bulan] yang sedang dibuka */
+const ipBerkasPeriode = (t, b) => ipData.tht.filter(r => r.tahun === t && r.bulan === b);
+
+function ipBnbaView(view) {
+  ["list", "detail", "lihat"].forEach(v => { $(`#ip-tht-${v}-view`).style.display = v === view ? "" : "none"; });
+  const jalur = ["Beranda", "Kepesertaan", "Iuran Premi", "Daftar BNBA Premi THT dan AIP"];
+  if (view !== "list") jalur.push("Detail");
+  if (view === "lihat") jalur.push("Lihat");
+  $("#ip-tht-crumb").innerHTML = jalur.map((n, i) => (i === jalur.length - 1 ? `<b>${n}</b>` : `<span>${n}</span>`)).join("<span>›</span>");
+  window.scrollTo({ top: 0, behavior: "instant" });
+}
+function ipRenderBnba() {
+  const periode = ipPeriodeRows().filter(r => ipBerkasPeriode(r.tahun, r.bulan).length);
+  const rows = ipFilter("tht", periode);
+  $("#ip-tht-body").innerHTML = rows.length ? rows.map(r => `<tr>
+      <td><button class="btn btn-info btn-sm" data-ip-bnba="${r.tahun}-${r.bulan}">Detail</button></td>
+      <td class="t-strong">${esc(ipLabel(r.tahun, r.bulan))}</td><td>${r.tahun}</td><td>${BULAN_ID[r.bulan - 1]}</td>
+      <td>${ipBerkasPeriode(r.tahun, r.bulan).length} berkas</td></tr>`).join("") : ipKosong(5, "Belum ada berkas");
+  $("#ip-tht-note").textContent = `${rows.length} periode ditampilkan`;
+}
+function ipBukaBnbaDetail(t, b) {
+  ipBnba.periode = [t, b];
+  const rows = ipBerkasPeriode(t, b);
+  $("#ip-tht-d-sub").textContent = `Periode ${ipLabel(t, b)}`;
+  $("#ip-tht-berkas-body").innerHTML = rows.map(r => `<tr>
+      <td><button class="btn btn-info btn-sm" data-ip-lihat="${ipData.tht.indexOf(r)}">Lihat</button></td>
+      <td class="t-strong">${esc(r.berkas)}</td><td>${esc(r.diunggah)}</td></tr>`).join("");
+  $("#ip-tht-berkas-note").textContent = `${rows.length} berkas ditampilkan`;
+  ipBnbaView("detail");
+}
+/* Isi berkas tidak benar-benar dibaca: baris contoh dibentuk dari peserta rekaan. */
+function ipBarisBnba(berkas) {
+  const dua = n => String(n).padStart(2, "0");
+  return IURAN_PREMI_PESERTA.filter(p => !berkas.unor || berkas.unor.includes(p.unor)).map(p => {
+    const r = ipRiwayat(p).find(x => x.tahun === berkas.tahun && x.bulan === berkas.bulan);
+    const sipil = p.unor === "KEMHAN", polri = p.unor === "POLRI";
+    const urut = `${berkas.tahun}${dua(berkas.bulan)}${String(p.id).padStart(9, "0")}`;
+    return [berkas.tahun, berkas.bulan, p.nrp, String(530000 + p.id * 17), p.nama.toUpperCase(), p.tglLahir,
+      sipil ? "3C00" : "3B00", r.gapok, r.tIstri, r.tAnak, Math.round((r.gapok + r.tIstri + r.tAnak) * 0.08),
+      sipil ? "PNS KEMHAN" : polri ? "Anggota POLRI" : "Prajurit TNI", `SP2D${urut}`, p.nik, `NTPN${urut}`];
+  });
+}
+function ipLihatBnba(i) {
+  const berkas = ipData.tht[i], baris = ipBarisBnba(berkas);
+  const uang = ["GAPOK", "TISTRI", "TANAK", "IWP"];
+  const gaya = k => (uang.includes(k) ? ` ${ipKanan}` : "");
+  $("#ip-tht-l-sub").textContent = `${berkas.berkas} · periode ${ipLabel(berkas.tahun, berkas.bulan)}`;
+  $("#ip-tht-isi-head").innerHTML = `<tr>${IURAN_PREMI_KOLOM_BNBA.map(k => `<th${gaya(k)}>${k}</th>`).join("")}</tr>`;
+  $("#ip-tht-isi-body").innerHTML = baris.map(b => `<tr>${b.map((v, n) => {
+    const k = IURAN_PREMI_KOLOM_BNBA[n];
+    return `<td${gaya(k)}>${esc(String(uang.includes(k) ? lapAngka(v) : v))}</td>`;
+  }).join("")}</tr>`).join("");
+  $("#ip-tht-isi-note").textContent = `${baris.length} baris contoh ditampilkan`;
+  ipBnbaView("lihat");
+}
 
 /* ------------------------------------------------------------- unggah (modal) */
 const IP_UNGGAH = {
-  ba:  { judul: "Unggah Rekonsiliasi",                   berkas: "BA Rekonsiliasi.pdf",              format: "Format .pdf, maksimal 10 MB" },
-  tht: { judul: "Unggah Penerimaan Premi THT dan AIP",   berkas: "BNBA THT AIP.xlsx",                format: "Format .xlsx (unduhan DIGIT Kemenkeu), maksimal 10 MB" },
-  skp: { judul: "Unggah SKP PFK",                        berkas: "SKP PFK.xlsx",                     format: "Format .xlsx (unduhan DIGIT Kemenkeu), maksimal 10 MB" }
+  ba:  { judul: "Unggah Rekonsiliasi",           berkas: "Kertas Kerja Asabri.xlsx", format: "Format .xlsx, maksimal 10 MB",
+         susunan: () => "Berkas Kertas Kerja Asabri berisi lembar BAR dan lembar Perhitungan (Pencairan Iuran, Realisasi Kepesertaan, Selisih per UNOR)." },
+  tht: { judul: "Unggah BNBA Premi THT dan AIP", berkas: "BNBA THT AIP.csv",         format: "Format .xlsx atau .csv (unduhan DIGIT Kemenkeu), maksimal 10 MB",
+         susunan: () => `Susunan kolom: ${IURAN_PREMI_KOLOM_BNBA.join(", ")}.` },
+  skp: { judul: "Unggah SKP PFK",                berkas: "datapfk-ASABRI.csv",       format: "Format .xlsx atau .csv (unduhan DIGIT Kemenkeu), maksimal 50 MB",
+         susunan: () => `Susunan kolom: ${IURAN_PREMI_KOLOM_PFK.join(", ")}.` }
 };
 function ipBukaUnggah(p) {
   const c = IP_UNGGAH[p], terisi = new Set(ipData[p].map(r => ipKunci(r.tahun, r.bulan, r.jenis)));
@@ -15252,6 +15314,7 @@ function ipBukaUnggah(p) {
       <div style="font-weight:600;margin-bottom:4px" id="ip-u-file">Tarik file ke sini atau klik untuk memilih</div>
       <div class="hint" style="margin:0">${esc(c.format)}</div>
     </div>
+    <div class="hint" style="margin:0 0 6px;overflow-wrap:anywhere">${esc(c.susunan())}</div>
     <div class="hint" id="ip-u-info" style="margin:0 0 14px"></div>
     <div class="form-actions" style="justify-content:flex-end">
       <button class="btn btn-ghost" id="ip-u-batal">Batal</button>
@@ -15261,7 +15324,8 @@ function ipBukaUnggah(p) {
   const info = () => {
     const t = +$("#ip-u-tahun").value, b = +$("#ip-u-bulan").value;
     const j = jenisPilihan(), nama = (j ? `${ipJenisLabel(j)} periode ` : "Periode ") + ipLabel(t, b);
-    $("#ip-u-info").innerHTML = terisi.has(ipKunci(t, b, j)) ? `<span>⚠</span> ${esc(nama)} sudah ada; berkas lama akan diganti.` : "";
+    const akibat = p === "tht" ? `sudah berisi ${ipBerkasPeriode(t, b).length} berkas; berkas ini akan ditambahkan.` : "sudah ada; berkas lama akan diganti.";
+    $("#ip-u-info").innerHTML = terisi.has(ipKunci(t, b, j)) ? `<span>⚠</span> ${esc(nama)} ${akibat}` : "";
   };
   $("#ip-u-tahun").onchange = $("#ip-u-bulan").onchange = info; info();
   if (p === "ba") $("#ip-u-jenis").onchange = info;
@@ -15283,7 +15347,12 @@ function ipBukaUnggah(p) {
       if (!nomor || !tgl) return toast("Lengkapi Nomor BA dan Tanggal BA.", "bad");
       Object.assign(baru, { nomorBa: nomor, tglBa: tgl });
     }
-    const idx = ipData[p].findIndex(r => ipKunci(r.tahun, r.bulan, r.jenis) === ipKunci(t, b, jenis));
+    /* BNBA: satu periode boleh banyak berkas, jadi selalu ditambahkan. */
+    const idx = p === "tht" ? -1 : ipData[p].findIndex(r => ipKunci(r.tahun, r.bulan, r.jenis) === ipKunci(t, b, jenis));
+    if (p === "tht") {
+      const ke = ipBerkasPeriode(t, b).length + 1;
+      if (ke > 1) baru.berkas = baru.berkas.replace(/(\.\w+)$/, ` (${ke})$1`);
+    }
     if (idx >= 0) ipData[p][idx] = baru; else ipData[p].push(baru);
     ipUrut(ipData[p]);
     closeModal();
@@ -15305,12 +15374,16 @@ document.addEventListener("click", e => {
       () => ipGenerate(t, b), { title: "Generate Ulang Perhitungan Premi", icon: "↻", okLabel: "Generate Ulang", okClass: "btn-primary" });
     return;
   }
+  const bnba = e.target.closest("[data-ip-bnba]");
+  if (bnba) { ipBukaBnbaDetail(...bnba.dataset.ipBnba.split("-").map(Number)); return; }
+  const lihat = e.target.closest("[data-ip-lihat]");
+  if (lihat) { ipLihatBnba(+lihat.dataset.ipLihat); return; }
   const unduh = e.target.closest("[data-ip-unduh]");
   if (unduh) toast(`${unduh.dataset.ipUnduh} diunduh.`);
 });
 ["hitung", "ba", "tht", "skp"].forEach(p => {
   ipIsiFilter(p);
-  const render = { hitung: ipRenderHitung, ba: ipRenderBa, tht: () => ipRenderBerkas("tht"), skp: () => ipRenderBerkas("skp") }[p];
+  const render = { hitung: ipRenderHitung, ba: ipRenderBa, tht: ipRenderBnba, skp: () => ipRenderBerkas("skp") }[p];
   $(`#ip-${p}-btn-cari`).onclick = render;
   $(`#ip-${p}-btn-reset`).onclick = () => { ipIsiFilter(p); render(); };
   render();
@@ -15318,6 +15391,9 @@ document.addEventListener("click", e => {
 ["ba", "tht", "skp"].forEach(p => { $(`#ip-${p}-btn-unggah`).onclick = () => ipBukaUnggah(p); });
 pasangPer("ip-daftar-per", ipPager, ipRenderDaftar);
 $("#ip-daftar-btn-kembali").onclick = () => ipDaftarView("list");
+$("#ip-tht-btn-kembali").onclick = () => { ipRenderBnba(); ipBnbaView("list"); };
+$("#ip-tht-btn-kembali-berkas").onclick = () => ipBnbaView("detail");
+ipBnbaView("list");
 
 /* Filter Daftar Premi */
 $("#ip-daftar-tambah").onclick = () => {

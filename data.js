@@ -6832,29 +6832,36 @@ const IURAN_PREMI_PERIODE = [   /* [tahun, bulan]; terbaru di atas */
 ];
 /* BA Rekonsiliasi yang sudah diunggah. */
 const IURAN_PREMI_BA = [   /* jenis: "jkk" | "jkm" — satu BA per jenis iuran per periode */
-  { jenis: "jkk", tahun: 2026, bulan: 9, nomorBa: "BA/REK-JKK/IX/2026",   tglBa: "2026-10-12", berkas: "BA Rekonsiliasi JKK Sep 2026.pdf", diunggah: "13/10/2026 10.15" },
-  { jenis: "jkm", tahun: 2026, bulan: 9, nomorBa: "BA/REK-JKm/IX/2026",   tglBa: "2026-10-12", berkas: "BA Rekonsiliasi JKm Sep 2026.pdf", diunggah: "13/10/2026 10.22" },
-  { jenis: "jkk", tahun: 2026, bulan: 8, nomorBa: "BA/REK-JKK/VIII/2026", tglBa: "2026-09-10", berkas: "BA Rekonsiliasi JKK Ags 2026.pdf", diunggah: "11/09/2026 09.40" },
-  { jenis: "jkm", tahun: 2026, bulan: 8, nomorBa: "BA/REK-JKm/VIII/2026", tglBa: "2026-09-10", berkas: "BA Rekonsiliasi JKm Ags 2026.pdf", diunggah: "11/09/2026 09.48" },
-  { jenis: "jkk", tahun: 2026, bulan: 7, nomorBa: "BA/REK-JKK/VII/2026",  tglBa: "2026-08-11", berkas: "BA Rekonsiliasi JKK Jul 2026.pdf", diunggah: "12/08/2026 14.05" },
-  { jenis: "jkm", tahun: 2026, bulan: 7, nomorBa: "BA/REK-JKm/VII/2026",  tglBa: "2026-08-11", berkas: "BA Rekonsiliasi JKm Jul 2026.pdf", diunggah: "12/08/2026 14.12" },
-  { jenis: "jkk", tahun: 2026, bulan: 6, nomorBa: "BA/REK-JKK/VI/2026",   tglBa: "2026-07-10", berkas: "BA Rekonsiliasi JKK Jun 2026.pdf", diunggah: "10/07/2026 11.20" },
-  { jenis: "jkm", tahun: 2026, bulan: 6, nomorBa: "BA/REK-JKm/VI/2026",   tglBa: "2026-07-10", berkas: "BA Rekonsiliasi JKm Jun 2026.pdf", diunggah: "10/07/2026 11.28" },
-  { jenis: "jkk", tahun: 2026, bulan: 5, nomorBa: "BA/REK-JKK/V/2026",    tglBa: "2026-06-09", berkas: "BA Rekonsiliasi JKK Mei 2026.pdf", diunggah: "10/06/2026 08.55" },
-  { jenis: "jkm", tahun: 2026, bulan: 5, nomorBa: "BA/REK-JKm/V/2026",    tglBa: "2026-06-09", berkas: "BA Rekonsiliasi JKm Mei 2026.pdf", diunggah: "10/06/2026 09.02" }
+  { jenis: "jkk", tahun: 2026, bulan: 9, nomorBa: "BA/REK-JKK/IX/2026",   tglBa: "2026-10-12", berkas: "Kertas Kerja Asabri JKK Sep 2026.xlsx", diunggah: "13/10/2026 10.15" },
+  { jenis: "jkm", tahun: 2026, bulan: 9, nomorBa: "BA/REK-JKm/IX/2026",   tglBa: "2026-10-12", berkas: "Kertas Kerja Asabri JKm Sep 2026.xlsx", diunggah: "13/10/2026 10.22" },
+  { jenis: "jkk", tahun: 2026, bulan: 8, nomorBa: "BA/REK-JKK/VIII/2026", tglBa: "2026-09-10", berkas: "Kertas Kerja Asabri JKK Ags 2026.xlsx", diunggah: "11/09/2026 09.40" },
+  { jenis: "jkm", tahun: 2026, bulan: 8, nomorBa: "BA/REK-JKm/VIII/2026", tglBa: "2026-09-10", berkas: "Kertas Kerja Asabri JKm Ags 2026.xlsx", diunggah: "11/09/2026 09.48" },
+  { jenis: "jkk", tahun: 2026, bulan: 7, nomorBa: "BA/REK-JKK/VII/2026",  tglBa: "2026-08-11", berkas: "Kertas Kerja Asabri JKK Jul 2026.xlsx", diunggah: "12/08/2026 14.05" },
+  { jenis: "jkm", tahun: 2026, bulan: 7, nomorBa: "BA/REK-JKm/VII/2026",  tglBa: "2026-08-11", berkas: "Kertas Kerja Asabri JKm Jul 2026.xlsx", diunggah: "12/08/2026 14.12" },
+  { jenis: "jkk", tahun: 2026, bulan: 6, nomorBa: "BA/REK-JKK/VI/2026",   tglBa: "2026-07-10", berkas: "Kertas Kerja Asabri JKK Jun 2026.xlsx", diunggah: "10/07/2026 11.20" },
+  { jenis: "jkm", tahun: 2026, bulan: 6, nomorBa: "BA/REK-JKm/VI/2026",   tglBa: "2026-07-10", berkas: "Kertas Kerja Asabri JKm Jun 2026.xlsx", diunggah: "10/07/2026 11.28" },
+  { jenis: "jkk", tahun: 2026, bulan: 5, nomorBa: "BA/REK-JKK/V/2026",    tglBa: "2026-06-09", berkas: "Kertas Kerja Asabri JKK Mei 2026.xlsx", diunggah: "10/06/2026 08.55" },
+  { jenis: "jkm", tahun: 2026, bulan: 5, nomorBa: "BA/REK-JKm/V/2026",    tglBa: "2026-06-09", berkas: "Kertas Kerja Asabri JKm Mei 2026.xlsx", diunggah: "10/06/2026 09.02" }
 ];
-const IURAN_PREMI_THT = [   /* BNBA THT dan AIP dari DIGIT Kemenkeu */
-  { tahun: 2026, bulan: 10, berkas: "BNBA THT AIP 2026-10.xlsx", diunggah: "03/11/2026 09.10" },
-  { tahun: 2026, bulan: 9,  berkas: "BNBA THT AIP 2026-09.xlsx", diunggah: "02/10/2026 10.30" },
-  { tahun: 2026, bulan: 8,  berkas: "BNBA THT AIP 2026-08.xlsx", diunggah: "02/09/2026 13.45" },
-  { tahun: 2026, bulan: 7,  berkas: "BNBA THT AIP 2026-07.xlsx", diunggah: "03/08/2026 09.00" },
-  { tahun: 2026, bulan: 6,  berkas: "BNBA THT AIP 2026-06.xlsx", diunggah: "02/07/2026 15.20" }
+/* BNBA THT dan AIP dari DIGIT Kemenkeu; satu periode boleh berisi beberapa berkas.
+   "unor" hanya dipakai untuk membentuk contoh isi berkas pada aksi Lihat. */
+const IURAN_PREMI_BNBA_KELOMPOK = [
+  ["TNI",    ["TNI AD", "TNI AL", "TNI AU"]],
+  ["POLRI",  ["POLRI"]],
+  ["KEMHAN", ["KEMHAN"]]
 ];
-const IURAN_PREMI_SKP = [   /* SKP PFK dari DIGIT Kemenkeu */
-  { tahun: 2026, bulan: 9, berkas: "SKP PFK 2026-09.xlsx", diunggah: "05/10/2026 11.00" },
-  { tahun: 2026, bulan: 8, berkas: "SKP PFK 2026-08.xlsx", diunggah: "04/09/2026 10.10" },
-  { tahun: 2026, bulan: 7, berkas: "SKP PFK 2026-07.xlsx", diunggah: "05/08/2026 09.35" },
-  { tahun: 2026, bulan: 6, berkas: "SKP PFK 2026-06.xlsx", diunggah: "03/07/2026 14.00" }
+const IURAN_PREMI_THT = [
+  [10, "03/11/2026 09.10"], [9, "02/10/2026 10.30"], [8, "02/09/2026 13.45"], [7, "03/08/2026 09.00"], [6, "02/07/2026 15.20"]
+].flatMap(([bulan, diunggah]) => IURAN_PREMI_BNBA_KELOMPOK.map(([nama, unor]) =>
+  ({ tahun: 2026, bulan, unor, berkas: `BNBA THT AIP ${nama} 2026-${String(bulan).padStart(2, "0")}.csv`, diunggah })));
+/* Susunan kolom mengikuti berkas BNBA dan data PFK dari DIGIT Kemenkeu. */
+const IURAN_PREMI_KOLOM_BNBA = ["TAHUN", "BULAN", "NIP_NRP", "KDSATKER", "NMPEG", "TGLLHR", "KDGOL", "GAPOK", "TISTRI", "TANAK", "IWP", "KODE_JENIS_PEGAWAI", "NOMOR_SP2D", "NIK", "NTPN"];
+const IURAN_PREMI_KOLOM_PFK = ["trx", "satker", "kppn", "tanggal_buku", "tanggal_bayar", "npwp", "ntpn", "ntb", "akun", "rupiah", "nama_wajib_bayar_setor", "alamat_wajib_bayar", "kode_bank", "lokasi", "billingcode", "kodeskp", "fk", "tht", "dana_pensiun"];
+const IURAN_PREMI_SKP = [   /* data PFK ASABRI dari DIGIT Kemenkeu */
+  { tahun: 2026, bulan: 9, berkas: "datapfk-ASABRI-2026-09.csv", diunggah: "05/10/2026 11.00" },
+  { tahun: 2026, bulan: 8, berkas: "datapfk-ASABRI-2026-08.csv", diunggah: "04/09/2026 10.10" },
+  { tahun: 2026, bulan: 7, berkas: "datapfk-ASABRI-2026-07.csv", diunggah: "05/08/2026 09.35" },
+  { tahun: 2026, bulan: 6, berkas: "datapfk-ASABRI-2026-06.csv", diunggah: "03/07/2026 14.00" }
 ];
 
 /* ===========================================================================

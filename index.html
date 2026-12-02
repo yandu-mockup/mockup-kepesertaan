@@ -46,7 +46,7 @@
       <button class="nav-item nav-child" data-go="ip-daftar">Daftar Premi JKK dan JKm</button>
       <button class="nav-item nav-child" data-go="ip-hitung">Perhitungan Premi JKK dan JKm</button>
       <button class="nav-item nav-child" data-go="ip-ba">BA Rekonsiliasi</button>
-      <button class="nav-item nav-child" data-go="ip-tht">Penerimaan Premi THT dan AIP</button>
+      <button class="nav-item nav-child" data-go="ip-tht">Daftar BNBA Premi THT dan AIP</button>
       <button class="nav-item nav-child" data-go="ip-skp">SKP PFK</button>
     </div>
 
@@ -5821,36 +5821,83 @@
 
       <!-- ============ IURAN PREMI: PENERIMAAN PREMI THT DAN AIP ============ -->
       <section class="screen" id="s-ip-tht">
-        <div class="crumb"><span>Beranda</span><span>›</span><span>Kepesertaan</span><span>›</span><span>Iuran Premi</span><span>›</span><b>Penerimaan Premi THT dan AIP</b></div>
-        <div class="page-head">
-          <div>
-            <h1 class="page-title">Penerimaan Premi THT dan AIP</h1>
-            <div class="page-sub">Berkas BNBA THT dan AIP hasil unduhan aplikasi DIGIT Kemenkeu, diunggah per periode.</div>
+        <div class="crumb" id="ip-tht-crumb"></div>
+
+        <div id="ip-tht-list-view">
+          <div class="page-head">
+            <div>
+              <h1 class="page-title">Daftar BNBA Premi THT dan AIP</h1>
+              <div class="page-sub">Unggah data premi THT dan AIP by name by address (BNBA) dari aplikasi DIGIT Kemenkeu per periode.</div>
+            </div>
+            <button class="btn btn-primary" id="ip-tht-btn-unggah">⬆ Unggah BNBA Premi THT dan AIP</button>
           </div>
-          <button class="btn btn-primary" id="ip-tht-btn-unggah">⬆ Unggah Penerimaan Premi THT dan AIP</button>
+
+          <div class="card">
+            <h3 class="card-title">Filter</h3>
+            <div class="grid3">
+              <div class="field" style="margin-bottom:0"><label class="fl caps" for="ip-tht-f-tahun">Tahun</label><select class="inp" id="ip-tht-f-tahun"></select></div>
+              <div class="field" style="margin-bottom:0"><label class="fl caps" for="ip-tht-f-bulan">Bulan</label><select class="inp" id="ip-tht-f-bulan"></select></div>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-ghost" id="ip-tht-btn-reset">↺ Reset</button>
+              <button class="btn btn-primary" id="ip-tht-btn-cari">⌕ Tampilkan</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">Daftar BNBA Premi THT dan AIP</h3>
+            <div class="tbl-wrap">
+              <table>
+                <thead><tr><th>Aksi</th><th>Periode</th><th>Tahun</th><th>Bulan</th><th>Jumlah Berkas</th></tr></thead>
+                <tbody id="ip-tht-body"></tbody>
+              </table>
+            </div>
+            <div class="tbl-note" id="ip-tht-note"></div>
+          </div>
         </div>
 
-        <div class="card">
-          <h3 class="card-title">Filter</h3>
-          <div class="grid3">
-            <div class="field" style="margin-bottom:0"><label class="fl caps" for="ip-tht-f-tahun">Tahun</label><select class="inp" id="ip-tht-f-tahun"></select></div>
-            <div class="field" style="margin-bottom:0"><label class="fl caps" for="ip-tht-f-bulan">Bulan</label><select class="inp" id="ip-tht-f-bulan"></select></div>
+        <div id="ip-tht-detail-view" style="display:none">
+          <div class="page-head">
+            <div style="display:flex;align-items:center;gap:16px">
+              <button class="btn btn-ghost" id="ip-tht-btn-kembali">← Kembali</button>
+              <div>
+                <h1 class="page-title">Detail BNBA Premi THT dan AIP</h1>
+                <div class="page-sub" id="ip-tht-d-sub"></div>
+              </div>
+            </div>
           </div>
-          <div class="form-actions">
-            <button class="btn btn-ghost" id="ip-tht-btn-reset">↺ Reset</button>
-            <button class="btn btn-primary" id="ip-tht-btn-cari">⌕ Tampilkan</button>
+          <div class="card">
+            <h3 class="card-title">Daftar Berkas Diunggah</h3>
+            <div class="tbl-wrap">
+              <table>
+                <thead><tr><th>Aksi</th><th>Nama Berkas</th><th>Diunggah</th></tr></thead>
+                <tbody id="ip-tht-berkas-body"></tbody>
+              </table>
+            </div>
+            <div class="tbl-note" id="ip-tht-berkas-note"></div>
           </div>
         </div>
 
-        <div class="card">
-          <h3 class="card-title">Daftar Penerimaan Premi THT dan AIP</h3>
-          <div class="tbl-wrap">
-            <table>
-              <thead><tr><th>Periode</th><th>Tahun</th><th>Bulan</th><th>Berkas</th><th>Diunggah</th><th>Aksi</th></tr></thead>
-              <tbody id="ip-tht-body"></tbody>
-            </table>
+        <div id="ip-tht-lihat-view" style="display:none">
+          <div class="page-head">
+            <div style="display:flex;align-items:center;gap:16px">
+              <button class="btn btn-ghost" id="ip-tht-btn-kembali-berkas">← Kembali</button>
+              <div>
+                <h1 class="page-title">Lihat Berkas BNBA</h1>
+                <div class="page-sub" id="ip-tht-l-sub"></div>
+              </div>
+            </div>
           </div>
-          <div class="tbl-note" id="ip-tht-note"></div>
+          <div class="card">
+            <h3 class="card-title">Isi Berkas</h3>
+            <div class="tbl-wrap">
+              <table class="wide-table">
+                <thead id="ip-tht-isi-head"></thead>
+                <tbody id="ip-tht-isi-body"></tbody>
+              </table>
+            </div>
+            <div class="tbl-note" id="ip-tht-isi-note"></div>
+          </div>
         </div>
       </section>
 
