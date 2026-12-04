@@ -15435,3 +15435,51 @@ $("#ip-daftar-kriteria").addEventListener("keydown", e => {
 ipRenderKriteria();
 ipRenderDaftar();
 ipDaftarView("list");
+
+/* ------------------------------------------------------------- unggah Perhitungan Iuran Premi */
+const ipUnggahHitung = {};   /* "tahun-triwulan" → berkas yang diunggah (hanya di memori) */
+function ipBukaUnggahHitung() {
+  const daftar = [];
+  IURAN_PREMI_PERIODE.forEach(([t, b]) => {
+    const k = `${t}-${ipTriwulan(b)}`;
+    if (!daftar.some(d => d.k === k)) daftar.push({ k, label: `${ipTriwulanRomawi(b)} ${t}` });
+  });
+  let file = false;
+  $("#modal-title").textContent = "Unggah Perhitungan Iuran Premi";
+  $("#modal-sub").textContent = "";
+  $("#modal-ico").style.display = "none";
+  $("#modal-body").innerHTML = `
+    <div class="field" style="margin-bottom:12px"><label class="fl" for="ip-uh-periode">Periode <span class="req">*</span></label>
+      <select class="inp" id="ip-uh-periode"><option value="">Pilih periode</option>${daftar.map(d => `<option value="${d.k}">${d.label}</option>`).join("")}</select></div>
+    <div class="field" style="margin-bottom:6px"><label class="fl">Unggah File <span class="req">*</span></label>
+      <div class="dropzone" id="ip-uh-drop">
+        <div style="font-size:26px;color:var(--slate);margin-bottom:10px">☁⬆</div>
+        <div style="font-weight:600;margin-bottom:4px" id="ip-uh-file">Tarik file ke sini atau klik untuk memilih</div>
+        <div class="hint" style="margin:0">Format .xlsx atau .csv, maksimal 10 MB</div>
+      </div></div>
+    <div class="hint" id="ip-uh-info" style="margin:0 0 14px"></div>
+    <div class="form-actions" style="justify-content:flex-end">
+      <button class="btn btn-ghost" id="ip-uh-batal">Batal</button>
+      <button class="btn btn-primary" id="ip-uh-submit">Submit</button>
+    </div>`;
+  openModal();
+  const pilihan = () => $("#ip-uh-periode").value;
+  const label = () => daftar.find(d => d.k === pilihan()).label;
+  $("#ip-uh-periode").onchange = () => {
+    $("#ip-uh-info").innerHTML = ipUnggahHitung[pilihan()] ? `<span>⚠</span> ${esc(label())} sudah pernah diunggah; berkas lama akan diganti.` : "";
+  };
+  $("#ip-uh-drop").onclick = () => {
+    file = true;
+    $("#ip-uh-drop").classList.add("has-file");
+    $("#ip-uh-file").textContent = "Perhitungan Iuran Premi.xlsx";
+  };
+  $("#ip-uh-batal").onclick = closeModal;
+  $("#ip-uh-submit").onclick = () => {
+    if (!pilihan()) return toast("Pilih Periode.", "bad");
+    if (!file) return toast("Pilih berkas yang akan diunggah.", "bad");
+    ipUnggahHitung[pilihan()] = { berkas: "Perhitungan Iuran Premi.xlsx", diunggah: rpWaktu() };
+    closeModal();
+    toast(`Perhitungan Iuran Premi ${label()} berhasil diunggah.`, "ok");
+  };
+}
+$("#ip-hitung-btn-unggah").onclick = ipBukaUnggahHitung;
