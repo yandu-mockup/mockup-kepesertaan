@@ -5837,7 +5837,7 @@
             <h3 class="card-title">Filter</h3>
             <div class="grid3">
               <div class="field" style="margin-bottom:0"><label class="fl caps" for="ip-tht-f-tahun">Tahun</label><select class="inp" id="ip-tht-f-tahun"></select></div>
-              <div class="field" style="margin-bottom:0"><label class="fl caps" for="ip-tht-f-periode">Periode</label><select class="inp" id="ip-tht-f-periode"></select></div>
+              <div class="field" style="margin-bottom:0"><label class="fl caps" for="ip-tht-f-bulan">Bulan</label><select class="inp" id="ip-tht-f-bulan"></select></div>
             </div>
             <div class="form-actions">
               <button class="btn btn-ghost" id="ip-tht-btn-reset">↺ Reset</button>
@@ -5849,7 +5849,7 @@
             <h3 class="card-title">Daftar BNBA Premi THT dan AIP</h3>
             <div class="tbl-wrap">
               <table>
-                <thead><tr><th>Aksi</th><th>Periode</th><th>Tahun</th><th>Jumlah Berkas</th></tr></thead>
+                <thead><tr><th>Aksi</th><th>Bulan</th><th>Tahun</th><th>Jumlah Berkas</th></tr></thead>
                 <tbody id="ip-tht-body"></tbody>
               </table>
             </div>
@@ -5868,32 +5868,10 @@
             </div>
           </div>
           <div class="card">
-            <h3 class="card-title">Daftar Berkas Diunggah</h3>
-            <div class="tbl-wrap">
-              <table>
-                <thead><tr><th>Aksi</th><th>Bulan</th><th>Tahun</th><th>Nama Berkas</th><th>Diunggah</th></tr></thead>
-                <tbody id="ip-tht-berkas-body"></tbody>
-              </table>
-            </div>
-            <div class="tbl-note" id="ip-tht-berkas-note"></div>
-          </div>
-        </div>
-
-        <div id="ip-tht-lihat-view" style="display:none">
-          <div class="page-head">
-            <div style="display:flex;align-items:center;gap:16px">
-              <button class="btn btn-ghost" id="ip-tht-btn-kembali-berkas">← Kembali</button>
-              <div>
-                <h1 class="page-title">Lihat Berkas BNBA</h1>
-                <div class="page-sub" id="ip-tht-l-sub"></div>
-              </div>
-            </div>
-          </div>
-          <div class="card">
-            <h3 class="card-title">Isi Berkas</h3>
+            <h3 class="card-title">Data BNBA Premi THT dan AIP</h3>
             <div class="tbl-wrap">
               <table class="wide-table">
-                <thead id="ip-tht-isi-head"></thead>
+                <thead><tr><th>Tahun</th><th>Bulan</th><th>NIP_NRP</th><th>Satuan Kerja</th><th>Nama Peserta</th><th>Tanggal Lahir</th><th>Kode Golongan</th><th style="text-align:right">Gaji Pokok</th><th style="text-align:right">Tunjangan Istri</th><th style="text-align:right">Tunjangan Anak</th><th style="text-align:right">Iuran Wajib Pegawai</th><th>Status Personil</th><th>UNOR</th><th>Nomor SP2D</th><th>NIK</th><th>NTPN</th></tr></thead>
                 <tbody id="ip-tht-isi-body"></tbody>
               </table>
             </div>

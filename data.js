@@ -6843,8 +6843,8 @@ const IURAN_PREMI_BA = [   /* jenis: "jkk" | "jkm" — satu BA per jenis iuran p
   { jenis: "jkk", tahun: 2026, bulan: 5, nomorBa: "BA/REK-JKK/V/2026",    tglBa: "2026-06-09", berkas: "Kertas Kerja Asabri JKK Mei 2026.xlsx", diunggah: "10/06/2026 08.55" },
   { jenis: "jkm", tahun: 2026, bulan: 5, nomorBa: "BA/REK-JKm/V/2026",    tglBa: "2026-06-09", berkas: "Kertas Kerja Asabri JKm Mei 2026.xlsx", diunggah: "10/06/2026 09.02" }
 ];
-/* BNBA THT dan AIP dari DIGIT Kemenkeu; satu periode boleh berisi beberapa berkas.
-   "unor" hanya dipakai untuk membentuk contoh isi berkas pada aksi Lihat. */
+/* BNBA THT dan AIP dari DIGIT Kemenkeu; satu bulan boleh berisi beberapa berkas.
+   "unor" hanya dipakai untuk membentuk contoh baris pada halaman Detail. */
 const IURAN_PREMI_BNBA_KELOMPOK = [
   ["TNI",    ["TNI AD", "TNI AL", "TNI AU"]],
   ["POLRI",  ["POLRI"]],
