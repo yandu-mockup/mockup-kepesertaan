@@ -14993,8 +14993,8 @@ Object.keys(RM_LAYAR).forEach(scr => {
 /* ===========================================================================
    IURAN PREMI — 5 sub modul (layar "ip-…")
    ---------------------------------------------------------------------------
-   ip-daftar  Daftar Premi JKK dan JKm       (per peserta; Detail = riwayat iuran)
-   ip-hitung  Perhitungan Premi JKK dan JKm  (otomatis; Generate Ulang)
+   ip-daftar  Daftar Iuran Premi             (per peserta; Detail = riwayat iuran)
+   ip-hitung  Perhitungan Premi              (otomatis; Generate Ulang)
    ip-ba      BA Rekonsiliasi                (unggah; per jenis iuran)
    ip-tht     Daftar BNBA Premi THT dan AIP  (unggah; Detail → Lihat)
    ip-skp     SKP PFK                        (unggah)
@@ -15059,7 +15059,7 @@ const ipUrut = rows => rows.sort((a, b) => b.tahun - a.tahun || b.bulan - a.bula
 /* Satu berkas per periode; khusus BA Rekonsiliasi per periode dan jenis iuran. */
 const ipKunci = (t, b, jenis) => `${ipPeriodeKey(t, b)}-${jenis || ""}`;
 
-/* ------------------------------------------------------------- 1. Daftar Premi */
+/* ------------------------------------------------------------- 1. Daftar Iuran Premi */
 const ipPager = { hal: 1, per: 10 };
 const IP_TAB = [
   { k: "jkk", tab: "JKK" },
@@ -15088,8 +15088,8 @@ function ipDaftarView(view) {
   $("#ip-daftar-detail-view").style.display = view === "detail" ? "" : "none";
   const awal = `<span>Beranda</span><span>›</span><span>Kepesertaan</span><span>›</span><span>Iuran Premi</span><span>›</span>`;
   $("#ip-daftar-crumb").innerHTML = view === "detail"
-    ? `${awal}<span>Daftar Premi JKK dan JKm</span><span>›</span><b>Detail</b>`
-    : `${awal}<b>Daftar Premi JKK dan JKm</b>`;
+    ? `${awal}<span>Daftar Iuran Premi</span><span>›</span><b>Detail</b>`
+    : `${awal}<b>Daftar Iuran Premi</b>`;
   window.scrollTo({ top: 0, behavior: "instant" });
 }
 /* Filter bergaya "Daftar Peserta": tiap baris = { f: kunci filter, v: nilai }.
@@ -15406,7 +15406,7 @@ $("#ip-tht-btn-kembali").onclick = () => { ipRenderBnba(); ipBnbaView("list"); }
 $("#ip-tht-btn-kembali-berkas").onclick = () => ipBnbaView("detail");
 ipBnbaView("list");
 
-/* Filter Daftar Premi */
+/* Filter Daftar Iuran Premi */
 $("#ip-daftar-tambah").onclick = () => {
   ipBacaKriteria();
   const belum = IP_KRITERIA.find(x => !ipKriteria.some(k => k.f === x.k));
