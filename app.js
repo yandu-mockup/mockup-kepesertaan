@@ -15242,8 +15242,7 @@ function ipRenderBnba() {
   const rows = ipUrut(ipFilter("tht", bulan));
   $("#ip-tht-body").innerHTML = rows.length ? rows.map(r => `<tr>
       <td><button class="btn btn-info btn-sm" data-ip-bnba="${r.tahun}-${r.bulan}">Detail</button></td>
-      <td class="t-strong">${BULAN_ID[r.bulan - 1]}</td><td>${r.tahun}</td>
-      <td>${ipBerkasPeriode(r.tahun, r.bulan).length} berkas</td></tr>`).join("") : ipKosong(4, "Belum ada berkas");
+      <td class="t-strong">${BULAN_ID[r.bulan - 1]}</td><td>${r.tahun}</td></tr>`).join("") : ipKosong(3, "Belum ada berkas");
   $("#ip-tht-note").textContent = `${rows.length} bulan ditampilkan`;
 }
 /* Isi berkas tidak benar-benar dibaca: baris contoh dibentuk dari peserta rekaan.
