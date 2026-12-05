@@ -15019,38 +15019,21 @@ IURAN_PREMI_PERIODE.forEach(([t, b]) => { ipHitungState[ipPeriodeKey(t, b)] = { 
 /* ------------------------------------------------------------- filter bersama */
 function ipIsiFilter(p) {
   $(`#ip-${p}-f-tahun`).innerHTML = `<option value="">Semua Tahun</option>` + IURAN_PREMI_TAHUN.map(t => `<option>${t}</option>`).join("");
-  const bln = $(`#ip-${p}-f-bulan`);
-  if (bln) bln.innerHTML = "";   /* agar pilihan lama tidak terbawa saat Reset */
-  ipIsiBulan(p);
+  $(`#ip-${p}-f-bulan`).innerHTML = `<option value="">Semua Bulan</option>` + BULAN_ID.map((n, i) => `<option value="${i + 1}">${n}</option>`).join("");
   const no = $(`#ip-${p}-f-nomor`);
   if (no) no.value = "";
   const jn = $(`#ip-${p}-f-jenis`);   /* hanya BA Rekonsiliasi */
   if (jn) jn.innerHTML = `<option value="">Semua Jenis</option>` + ipOpsiJenis();
-  const per = $(`#ip-${p}-f-periode`);   /* hanya Perhitungan Iuran Premi */
-  if (per) {
-    per.innerHTML = `<option value="">Semua Periode</option>` + [1, 2, 3, 4].map(q => `<option value="${q}">${ipNamaTriwulan(q)}</option>`).join("");
-    per.onchange = () => ipIsiBulan(p, +per.value);
-  }
 }
 const ipTriwulan = b => Math.ceil(b / 3);
 const ipNamaTriwulan = q => `Triwulan ${["I", "II", "III", "IV"][q - 1]}`;
 const ipTriwulanRomawi = b => ipNamaTriwulan(ipTriwulan(b));
-/* Pilihan bulan; bila triwulan dipilih, hanya bulan dalam triwulan itu. */
-function ipIsiBulan(p, triwulan) {
-  const el = $(`#ip-${p}-f-bulan`);
-  if (!el) return;
-  const lama = el.value;
-  el.innerHTML = `<option value="">Semua Bulan</option>` + BULAN_ID.map((n, i) =>
-    (!triwulan || ipTriwulan(i + 1) === triwulan) ? `<option value="${i + 1}">${n}</option>` : "").join("");
-  if (lama && (!triwulan || ipTriwulan(+lama) === triwulan)) el.value = lama;
-}
 function ipFilter(p, rows) {
   const t = $(`#ip-${p}-f-tahun`).value, b = $(`#ip-${p}-f-bulan`).value;
-  const per = $(`#ip-${p}-f-periode`), q = per ? per.value : "";
   const no = $(`#ip-${p}-f-nomor`), cari = no ? no.value.trim().toLowerCase() : "";   /* hanya BA Rekonsiliasi */
   const jn = $(`#ip-${p}-f-jenis`), jenis = jn ? jn.value : "";
-  return rows.filter(r => (!t || r.tahun === +t) && (!b || r.bulan === +b) && (!q || ipTriwulan(r.bulan) === +q)
-    && (!jenis || r.jenis === jenis) && (!cari || r.nomorBa.toLowerCase().includes(cari)));
+  return rows.filter(r => (!t || r.tahun === +t) && (!b || r.bulan === +b)
+    &&(!jenis || r.jenis === jenis) && (!cari || r.nomorBa.toLowerCase().includes(cari)));
 }
 const ipOpsiJenis = () => IP_TAB.map(x => `<option value="${x.k}">${x.tab}</option>`).join("");
 const ipJenisLabel = k => IP_TAB.find(x => x.k === k).tab;
@@ -15171,9 +15154,9 @@ function ipRenderHitung() {
     const st = ipHitungState[ipPeriodeKey(r.tahun, r.bulan)];
     return `<tr>
       <td><button class="btn btn-ghost btn-sm" data-ip-generate="${r.tahun}-${r.bulan}">↻ Generate Ulang</button></td>
-      <td class="t-strong">${ipTriwulanRomawi(r.bulan)}</td><td>${r.tahun}</td><td>${BULAN_ID[r.bulan - 1]}</td>
+      <td>${r.tahun}</td><td class="t-strong">${BULAN_ID[r.bulan - 1]}</td>
       <td>${esc(st.waktu)}</td></tr>`;
-  }).join("") : ipKosong(5);
+  }).join("") : ipKosong(4);
   $("#ip-hitung-note").textContent = `${rows.length} periode ditampilkan`;
 }
 /* Hasil tiap tahap disimulasikan dari jumlah peserta aktif periode itu. */
