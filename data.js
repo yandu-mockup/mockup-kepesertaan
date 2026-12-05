@@ -6857,6 +6857,20 @@ const IURAN_PREMI_THT = [
 /* Susunan kolom mengikuti berkas BNBA dan data PFK dari DIGIT Kemenkeu. */
 const IURAN_PREMI_KOLOM_BNBA = ["TAHUN", "BULAN", "NIP_NRP", "KDSATKER", "NMPEG", "TGLLHR", "KDGOL", "GAPOK", "TISTRI", "TANAK", "IWP", "KODE_JENIS_PEGAWAI", "NOMOR_SP2D", "NIK", "NTPN"];
 const IURAN_PREMI_KOLOM_PFK = ["trx", "satker", "kppn", "tanggal_buku", "tanggal_bayar", "npwp", "ntpn", "ntb", "akun", "rupiah", "nama_wajib_bayar_setor", "alamat_wajib_bayar", "kode_bank", "lokasi", "billingcode", "kodeskp", "fk", "tht", "dana_pensiun"];
+/* Baris contoh halaman Detail SKP PFK. Kode satker, NPWP, dan nilai rekaan.
+   "dasar" = penghasilan dasar satker per bulan; THT 3,25% + Dana Pensiun 4,75%. */
+const IURAN_PREMI_SKP_SATKER = [
+  { satker: "990101", kppn: "901", npwp: "000000000101000", akun: "811133", lokasi: "0151", dasar: 2418650000 },
+  { satker: "990102", kppn: "901", npwp: "000000000102000", akun: "811134", lokasi: "0151", dasar: 1873420000 },
+  { satker: "990215", kppn: "902", npwp: "000000000215000", akun: "811133", lokasi: "0251", dasar:  964380000 },
+  { satker: "990238", kppn: "902", npwp: "000000000238000", akun: "811134", lokasi: "0254", dasar:  512760000 },
+  { satker: "990317", kppn: "903", npwp: "000000000317000", akun: "811133", lokasi: "0351", dasar: 1326940000 },
+  { satker: "990342", kppn: "903", npwp: "000000000342000", akun: "811133", lokasi: "0353", dasar:  238170000 },
+  { satker: "990426", kppn: "904", npwp: "000000000426000", akun: "811134", lokasi: "0526", dasar:  781530000 },
+  { satker: "990451", kppn: "904", npwp: "000000000451000", akun: "811133", lokasi: "0526", dasar:  405290000 },
+  { satker: "990533", kppn: "905", npwp: "000000000533000", akun: "811134", lokasi: "0855", dasar: 1109870000 },
+  { satker: "990568", kppn: "905", npwp: "000000000568000", akun: "811133", lokasi: "0855", dasar:  176440000 }
+];
 const IURAN_PREMI_SKP = [   /* data PFK ASABRI dari DIGIT Kemenkeu */
   { tahun: 2026, bulan: 9, berkas: "datapfk-ASABRI-2026-09.csv", diunggah: "05/10/2026 11.00" },
   { tahun: 2026, bulan: 8, berkas: "datapfk-ASABRI-2026-08.csv", diunggah: "04/09/2026 10.10" },

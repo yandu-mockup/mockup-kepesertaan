@@ -5882,36 +5882,61 @@
 
       <!-- ============ IURAN PREMI: SKP PFK ============ -->
       <section class="screen" id="s-ip-skp">
-        <div class="crumb"><span>Beranda</span><span>›</span><span>Kepesertaan</span><span>›</span><span>Iuran Premi</span><span>›</span><b>SKP PFK</b></div>
-        <div class="page-head">
-          <div>
-            <h1 class="page-title">SKP PFK</h1>
-            <div class="page-sub">Berkas SKP PFK hasil unduhan aplikasi DIGIT Kemenkeu, diunggah per periode.</div>
+        <div class="crumb" id="ip-skp-crumb"></div>
+
+        <div id="ip-skp-list-view">
+          <div class="page-head">
+            <div>
+              <h1 class="page-title">SKP PFK</h1>
+              <div class="page-sub">Berkas SKP PFK hasil unduhan aplikasi DIGIT Kemenkeu, diunggah per periode.</div>
+            </div>
+            <button class="btn btn-primary" id="ip-skp-btn-unggah">⬆ Unggah SKP PFK</button>
           </div>
-          <button class="btn btn-primary" id="ip-skp-btn-unggah">⬆ Unggah SKP PFK</button>
+
+          <div class="card">
+            <h3 class="card-title">Filter</h3>
+            <div class="grid3">
+              <div class="field" style="margin-bottom:0"><label class="fl caps" for="ip-skp-f-tahun">Tahun</label><select class="inp" id="ip-skp-f-tahun"></select></div>
+              <div class="field" style="margin-bottom:0"><label class="fl caps" for="ip-skp-f-bulan">Bulan</label><select class="inp" id="ip-skp-f-bulan"></select></div>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-ghost" id="ip-skp-btn-reset">↺ Reset</button>
+              <button class="btn btn-primary" id="ip-skp-btn-cari">⌕ Tampilkan</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">Daftar SKP PFK</h3>
+            <div class="tbl-wrap">
+              <table>
+                <thead><tr><th>Aksi</th><th>Tahun</th><th>Bulan</th><th>Berkas</th><th>Diunggah</th></tr></thead>
+                <tbody id="ip-skp-body"></tbody>
+              </table>
+            </div>
+            <div class="tbl-note" id="ip-skp-note"></div>
+          </div>
         </div>
 
-        <div class="card">
-          <h3 class="card-title">Filter</h3>
-          <div class="grid3">
-            <div class="field" style="margin-bottom:0"><label class="fl caps" for="ip-skp-f-tahun">Tahun</label><select class="inp" id="ip-skp-f-tahun"></select></div>
-            <div class="field" style="margin-bottom:0"><label class="fl caps" for="ip-skp-f-bulan">Bulan</label><select class="inp" id="ip-skp-f-bulan"></select></div>
+        <div id="ip-skp-detail-view" style="display:none">
+          <div class="page-head">
+            <div style="display:flex;align-items:center;gap:16px">
+              <button class="btn btn-ghost" id="ip-skp-btn-kembali">← Kembali</button>
+              <div>
+                <h1 class="page-title">Detail SKP PFK</h1>
+                <div class="page-sub" id="ip-skp-d-sub"></div>
+              </div>
+            </div>
           </div>
-          <div class="form-actions">
-            <button class="btn btn-ghost" id="ip-skp-btn-reset">↺ Reset</button>
-            <button class="btn btn-primary" id="ip-skp-btn-cari">⌕ Tampilkan</button>
+          <div class="card">
+            <h3 class="card-title">Data SKP PFK</h3>
+            <div class="tbl-wrap">
+              <table class="wide-table">
+                <thead><tr><th>Satuan Kerja</th><th>KPPN</th><th>Tanggal Buku</th><th>Tanggal Bayar</th><th>NPWP</th><th>NTPN</th><th>NTB</th><th>Akun</th><th style="text-align:right">Rupiah</th><th>Nama Wajib Bayar Setor</th><th>Bank</th><th>Lokasi</th><th>Billing Code</th><th>Kode SKP</th><th>FK</th><th style="text-align:right">THT</th><th style="text-align:right">Dana Pensiun</th></tr></thead>
+                <tbody id="ip-skp-isi-body"></tbody>
+              </table>
+            </div>
+            <div class="tbl-note" id="ip-skp-isi-note"></div>
           </div>
-        </div>
-
-        <div class="card">
-          <h3 class="card-title">Daftar SKP PFK</h3>
-          <div class="tbl-wrap">
-            <table>
-              <thead><tr><th>Periode</th><th>Tahun</th><th>Bulan</th><th>Berkas</th><th>Diunggah</th><th>Aksi</th></tr></thead>
-              <tbody id="ip-skp-body"></tbody>
-            </table>
-          </div>
-          <div class="tbl-note" id="ip-skp-note"></div>
         </div>
       </section>
 

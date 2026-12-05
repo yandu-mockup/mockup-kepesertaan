@@ -126,6 +126,7 @@ function go(id) {
   if (id.startsWith("lap-")) renderLaporan(id);
   if (id === "ip-daftar") ipDaftarView("list");
   if (id === "ip-tht") ipBnbaView("list");
+  if (id === "ip-skp") ipSkpView("list");
   if (id === "rekap-premi") rpGotoView("rp", "list");
   if (id === "rekap-premi-verifikasi") rpGotoView("rv", "list");
   if (id.startsWith("rm-")) rmRender(id);
@@ -14997,7 +14998,7 @@ Object.keys(RM_LAYAR).forEach(scr => {
    ip-hitung  Perhitungan Iuran Premi        (otomatis; Generate Ulang)
    ip-ba      BA Rekonsiliasi                (unggah; per jenis iuran)
    ip-tht     Daftar BNBA Premi THT dan AIP  (unggah; Detail = data per peserta)
-   ip-skp     SKP PFK                        (unggah)
+   ip-skp     SKP PFK                        (unggah; Detail = data per satker)
    Premi dihitung dari rpBaris() (rekap premi di atas) — hanya peserta aktif.
    =========================================================================== */
 const ipPeriodeKey = (t, b) => `${t}-${b}`;
@@ -15215,15 +15216,46 @@ function ipRenderBa() {
     : ipKosong(5, "Belum ada BA Rekonsiliasi");
   $("#ip-ba-note").textContent = `${rows.length} BA Rekonsiliasi ditampilkan`;
 }
-function ipRenderBerkas(p) {
-  const rows = ipFilter(p, ipData[p]);
-  $(`#ip-${p}-body`).innerHTML = rows.length ? rows.map(r => `<tr>
-      <td class="t-strong">${ipTriwulanRomawi(r.bulan)}</td><td>${r.tahun}</td><td>${BULAN_ID[r.bulan - 1]}</td>
-      <td>${esc(r.berkas)}</td><td>${esc(r.diunggah)}</td><td>${ipUnduhBtn(r.berkas)}</td></tr>`).join("")
-    : ipKosong(6, "Belum ada berkas");
-  $(`#ip-${p}-note`).textContent = `${rows.length} periode ditampilkan`;
+function ipRenderSkp() {
+  const rows = ipFilter("skp", ipData.skp);
+  $("#ip-skp-body").innerHTML = rows.length ? rows.map(r => `<tr>
+      <td><button class="btn btn-info btn-sm" data-ip-skp="${r.tahun}-${r.bulan}">Detail</button></td>
+      <td>${r.tahun}</td><td class="t-strong">${BULAN_ID[r.bulan - 1]}</td>
+      <td>${esc(r.berkas)}</td><td>${esc(r.diunggah)}</td></tr>`).join("")
+    : ipKosong(5, "Belum ada berkas");
+  $("#ip-skp-note").textContent = `${rows.length} periode ditampilkan`;
 }
-const ipRenderBerkasAtauBa = p => (p === "ba" ? ipRenderBa() : p === "tht" ? ipRenderBnba() : ipRenderBerkas(p));
+function ipSkpView(view) {
+  ["list", "detail"].forEach(v => { $(`#ip-skp-${v}-view`).style.display = v === view ? "" : "none"; });
+  const jalur = ["Beranda", "Kepesertaan", "Iuran Premi", "SKP PFK"];
+  if (view === "detail") jalur.push("Detail");
+  $("#ip-skp-crumb").innerHTML = jalur.map((n, i) => (i === jalur.length - 1 ? `<b>${n}</b>` : `<span>${n}</span>`)).join("<span>›</span>");
+  window.scrollTo({ top: 0, behavior: "instant" });
+}
+/* Isi berkas tidak benar-benar dibaca: baris contoh dibentuk dari satker rekaan.
+   Nilai negatif mengikuti berkas PFK dari DIGIT Kemenkeu. */
+function ipBarisSkp(t, b) {
+  const T = IURAN_PREMI_TARIF_THT_AIP, tgl = `01/${rpPad(b)}/${t}`;
+  return IURAN_PREMI_SKP_SATKER.map((s, i) => {
+    const dasar = s.dasar * (1000 + (b % 4) * 3) / 1000;
+    const tht = -Math.round(dasar * T.tht / 10000), pensiun = -Math.round(dasar * T.aip / 10000);
+    return { ...s, tgl, tht, pensiun, rupiah: tht + pensiun,
+      ntpn: `99${s.kppn}${String(t).slice(2)}${rpPad(b)}${String(i + 1).padStart(6, "0")}`,
+      kodeSkp: `SKP${t}${rpPad(b)}01` };
+  });
+}
+function ipBukaSkpDetail(t, b) {
+  const berkas = ipData.skp.find(r => r.tahun === t && r.bulan === b), rows = ipBarisSkp(t, b);
+  const uang = n => `<td ${ipKanan}>${lapAngka(n)}</td>`;
+  $("#ip-skp-d-sub").textContent = `${ipLabel(t, b)} · ${berkas.berkas}`;
+  $("#ip-skp-isi-body").innerHTML = rows.map(r => `<tr>
+      <td class="t-strong">${r.satker}</td><td>${r.kppn}</td><td>${r.tgl}</td><td>${r.tgl}</td><td>${r.npwp}</td><td>${r.ntpn}</td>
+      <td>-</td><td>${r.akun}</td>${uang(r.rupiah)}<td>${r.satker}--${r.npwp}</td><td>-</td><td>${r.lokasi}</td><td>-</td>
+      <td>${r.kodeSkp}</td><td>ASABRI</td>${uang(r.tht)}${uang(r.pensiun)}</tr>`).join("");
+  $("#ip-skp-isi-note").textContent = `${rows.length} baris contoh ditampilkan`;
+  ipSkpView("detail");
+}
+const ipRenderBerkasAtauBa = p => (p === "ba" ? ipRenderBa() : p === "tht" ? ipRenderBnba() : ipRenderSkp());
 
 /* ------------------------------------------------------------- 4. Daftar BNBA Premi THT dan AIP
    Dua tampilan: daftar per bulan → Detail (data BNBA per peserta). */
@@ -15368,12 +15400,14 @@ document.addEventListener("click", e => {
   }
   const bnba = e.target.closest("[data-ip-bnba]");
   if (bnba) { ipBukaBnbaDetail(...bnba.dataset.ipBnba.split("-").map(Number)); return; }
+  const skp = e.target.closest("[data-ip-skp]");
+  if (skp) { ipBukaSkpDetail(...skp.dataset.ipSkp.split("-").map(Number)); return; }
   const unduh = e.target.closest("[data-ip-unduh]");
   if (unduh) toast(`${unduh.dataset.ipUnduh} diunduh.`);
 });
 ["hitung", "ba", "tht", "skp"].forEach(p => {
   ipIsiFilter(p);
-  const render = { hitung: ipRenderHitung, ba: ipRenderBa, tht: ipRenderBnba, skp: () => ipRenderBerkas("skp") }[p];
+  const render = { hitung: ipRenderHitung, ba: ipRenderBa, tht: ipRenderBnba, skp: ipRenderSkp }[p];
   $(`#ip-${p}-btn-cari`).onclick = render;
   $(`#ip-${p}-btn-reset`).onclick = () => { ipIsiFilter(p); render(); };
   render();
@@ -15383,6 +15417,8 @@ pasangPer("ip-daftar-per", ipPager, ipRenderDaftar);
 $("#ip-daftar-btn-kembali").onclick = () => ipDaftarView("list");
 $("#ip-tht-btn-kembali").onclick = () => { ipRenderBnba(); ipBnbaView("list"); };
 ipBnbaView("list");
+$("#ip-skp-btn-kembali").onclick = () => ipSkpView("list");
+ipSkpView("list");
 
 /* Filter Daftar Iuran Premi */
 $("#ip-daftar-tambah").onclick = () => {
