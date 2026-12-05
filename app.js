@@ -14994,7 +14994,7 @@ Object.keys(RM_LAYAR).forEach(scr => {
    IURAN PREMI — 5 sub modul (layar "ip-…")
    ---------------------------------------------------------------------------
    ip-daftar  Daftar Iuran Premi             (per peserta; Detail = riwayat iuran)
-   ip-hitung  Perhitungan Premi              (otomatis; Generate Ulang)
+   ip-hitung  Perhitungan Iuran Premi        (otomatis; Generate Ulang)
    ip-ba      BA Rekonsiliasi                (unggah; per jenis iuran)
    ip-tht     Daftar BNBA Premi THT dan AIP  (unggah; Detail → Lihat)
    ip-skp     SKP PFK                        (unggah)
@@ -15025,7 +15025,7 @@ function ipIsiFilter(p) {
   if (no) no.value = "";
   const jn = $(`#ip-${p}-f-jenis`);   /* hanya BA Rekonsiliasi */
   if (jn) jn.innerHTML = `<option value="">Semua Jenis</option>` + ipOpsiJenis();
-  const per = $(`#ip-${p}-f-periode`);   /* Perhitungan Premi dan Daftar BNBA */
+  const per = $(`#ip-${p}-f-periode`);   /* Perhitungan Iuran Premi dan Daftar BNBA */
   if (per) {
     per.innerHTML = `<option value="">Semua Periode</option>` + [1, 2, 3, 4].map(q => `<option value="${q}">${ipNamaTriwulan(q)}</option>`).join("");
     per.onchange = () => ipIsiBulan(p, +per.value);
@@ -15382,7 +15382,7 @@ document.addEventListener("click", e => {
   if (gen) {
     const [t, b] = gen.dataset.ipGenerate.split("-").map(Number);
     confirmModal(`Peserta aktif periode ${ipLabel(t, b)} akan ditarik ulang dari YANDU NextGen, divalidasi ke Dukcapil, Kemenag, dan Kemenkeu, lalu premi JKK dan JKm dihitung ulang. Lanjutkan?`,
-      () => ipGenerate(t, b), { title: "Generate Ulang Perhitungan Premi", icon: "↻", okLabel: "Generate Ulang", okClass: "btn-primary" });
+      () => ipGenerate(t, b), { title: "Generate Ulang Perhitungan Iuran Premi", icon: "↻", okLabel: "Generate Ulang", okClass: "btn-primary" });
     return;
   }
   const bnba = e.target.closest("[data-ip-bnba]");
