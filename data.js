@@ -6889,7 +6889,7 @@ const IURAN_PREMI_SKP = [   /* data PFK ASABRI dari DIGIT Kemenkeu */
    =========================================================================== */
 const IURAN_PREMI_TARIF_THT_AIP = { tht: 325, aip: 475 };   /* per 10.000 */
 const IURAN_PREMI_PESERTA = [
-  { id: 1,  nama: "Agus Prasetyo",     nik: "3174010101850011", unor: "TNI AD", nrp: "21050123450185",     satker: "KODAM JAYA",               tglLahir: "1985-01-14", pangkat: "Serka",          mkg: 218, gapok: 3248500, istri: true,  anak: 2, ubah: [{ bulan: 4, pangkat: "Serma", gapok: 3466400 }] },
+  { id: 1,  nama: "Agus Prasetyo",     nik: "3174010101850011", unor: "TNI AD", nrp: "21050123450185",     satker: "KODAM JAYA",               tglLahir: "1985-01-14", pangkat: "LETDA",          mkg: 218, gapok: 3248500, istri: true,  anak: 2, ubah: [{ bulan: 4, gapok: 3466400 }] },
   { id: 2,  nama: "Bayu Saputra",      nik: "3273020202900012", unor: "TNI AD", nrp: "31130456780290",     satker: "KODAM III/SILIWANGI",      tglLahir: "1990-02-02", pangkat: "Kopda",          mkg: 158, gapok: 2613700, istri: true,  anak: 1, ubah: [{ bulan: 7, gapok: 2695800 }] },
   { id: 3,  nama: "Dimas Nugroho",     nik: "3578030303880013", unor: "TNI AL", nrp: "18765/P",            satker: "KOARMADA II",              tglLahir: "1988-03-21", pangkat: "Kapten Laut",    mkg: 170, gapok: 4189200, istri: true,  anak: 2, ubah: [{ bulan: 10, pangkat: "Mayor Laut", gapok: 4573200 }] },
   { id: 4,  nama: "Eko Wibowo",        nik: "3172040404920014", unor: "TNI AL", nrp: "104523",             satker: "LANTAMAL III",             tglLahir: "1992-04-09", pangkat: "Sertu",          mkg: 134, gapok: 2856400, istri: false, anak: 0, ubah: [] },
