@@ -15027,7 +15027,6 @@ function ipIsiFilter(p) {
 }
 const ipTriwulan = b => Math.ceil(b / 3);
 const ipNamaTriwulan = q => `Triwulan ${["I", "II", "III", "IV"][q - 1]}`;
-const ipTriwulanRomawi = b => ipNamaTriwulan(ipTriwulan(b));
 function ipFilter(p, rows) {
   const t = $(`#ip-${p}-f-tahun`).value, b = $(`#ip-${p}-f-bulan`).value;
   const no = $(`#ip-${p}-f-nomor`), cari = no ? no.value.trim().toLowerCase() : "";   /* hanya BA Rekonsiliasi */
@@ -15434,20 +15433,19 @@ ipRenderDaftar();
 ipDaftarView("list");
 
 /* ------------------------------------------------------------- unggah Perhitungan Iuran Premi */
-const ipUnggahHitung = {};   /* "tahun-triwulan" → berkas yang diunggah (hanya di memori) */
+const ipUnggahHitung = {};   /* "tahun-bulan" → berkas yang diunggah (hanya di memori) */
 function ipBukaUnggahHitung() {
-  const daftar = [];
-  IURAN_PREMI_PERIODE.forEach(([t, b]) => {
-    const k = `${t}-${ipTriwulan(b)}`;
-    if (!daftar.some(d => d.k === k)) daftar.push({ k, label: `${ipTriwulanRomawi(b)} ${t}` });
-  });
   let file = false;
   $("#modal-title").textContent = "Unggah Perhitungan Iuran Premi";
   $("#modal-sub").textContent = "";
   $("#modal-ico").style.display = "none";
   $("#modal-body").innerHTML = `
-    <div class="field" style="margin-bottom:12px"><label class="fl" for="ip-uh-periode">Periode <span class="req">*</span></label>
-      <select class="inp" id="ip-uh-periode"><option value="">Pilih periode</option>${daftar.map(d => `<option value="${d.k}">${d.label}</option>`).join("")}</select></div>
+    <div class="grid2" style="margin-bottom:12px">
+      <div class="field"><label class="fl" for="ip-uh-bulan">Bulan <span class="req">*</span></label>
+        <select class="inp" id="ip-uh-bulan"><option value="">Pilih bulan</option>${BULAN_ID.map((n, i) => `<option value="${i + 1}">${n}</option>`).join("")}</select></div>
+      <div class="field"><label class="fl" for="ip-uh-tahun">Tahun <span class="req">*</span></label>
+        <select class="inp" id="ip-uh-tahun"><option value="">Pilih tahun</option>${IURAN_PREMI_TAHUN.map(t => `<option>${t}</option>`).join("")}</select></div>
+    </div>
     <div class="field" style="margin-bottom:6px"><label class="fl">Unggah File <span class="req">*</span></label>
       <div class="dropzone" id="ip-uh-drop">
         <div style="font-size:26px;color:var(--slate);margin-bottom:10px">☁⬆</div>
@@ -15460,10 +15458,10 @@ function ipBukaUnggahHitung() {
       <button class="btn btn-primary" id="ip-uh-submit">Submit</button>
     </div>`;
   openModal();
-  const pilihan = () => $("#ip-uh-periode").value;
-  const label = () => daftar.find(d => d.k === pilihan()).label;
-  $("#ip-uh-periode").onchange = () => {
-    $("#ip-uh-info").innerHTML = ipUnggahHitung[pilihan()] ? `<span>⚠</span> ${esc(label())} sudah pernah diunggah; berkas lama akan diganti.` : "";
+  const bulan = () => +$("#ip-uh-bulan").value, tahun = () => +$("#ip-uh-tahun").value;
+  const kunci = () => ipPeriodeKey(tahun(), bulan());
+  $("#ip-uh-bulan").onchange = $("#ip-uh-tahun").onchange = () => {
+    $("#ip-uh-info").innerHTML = ipUnggahHitung[kunci()] ? `<span>⚠</span> ${esc(ipLabel(tahun(), bulan()))} sudah pernah diunggah; berkas lama akan diganti.` : "";
   };
   $("#ip-uh-drop").onclick = () => {
     file = true;
@@ -15472,11 +15470,11 @@ function ipBukaUnggahHitung() {
   };
   $("#ip-uh-batal").onclick = closeModal;
   $("#ip-uh-submit").onclick = () => {
-    if (!pilihan()) return toast("Pilih Periode.", "bad");
+    if (!bulan() || !tahun()) return toast("Pilih Bulan dan Tahun.", "bad");
     if (!file) return toast("Pilih berkas yang akan diunggah.", "bad");
-    ipUnggahHitung[pilihan()] = { berkas: "Perhitungan Iuran Premi.xlsx", diunggah: rpWaktu() };
+    ipUnggahHitung[kunci()] = { berkas: "Perhitungan Iuran Premi.xlsx", diunggah: rpWaktu() };
     closeModal();
-    toast(`Perhitungan Iuran Premi ${label()} berhasil diunggah.`, "ok");
+    toast(`Perhitungan Iuran Premi ${ipLabel(tahun(), bulan())} berhasil diunggah.`, "ok");
   };
 }
 $("#ip-hitung-btn-unggah").onclick = ipBukaUnggahHitung;
