@@ -6518,6 +6518,35 @@ const LAPORAN_PESERTA_BARU = (() => {
   return rows;
 })();
 
+/* Laporan Mutasi Peserta — data rekaan, dibangkitkan deterministik.
+   Dasar Mutasi mengikuti jenis: Skep pensiun, surat kematian, atau Skep PTDH. */
+const LAPORAN_JENIS_MUTASI = ["Pensiun", "Meninggal", "PTDH"];
+const LAPORAN_MUTASI_PESERTA = (() => {
+  let seed = 20261207;
+  const acak = n => { seed = (seed * 1664525 + 1013904223) % 4294967296; return Math.floor(seed / 4294967296 * n); };
+  const NAMA_DEPAN = ["AGUNG","BAMBANG","DARMAWAN","ENDANG","FERRY","GUNAWAN","HARTONO","ISMAIL","JUNAEDI","KARTINI","MARYONO","PURWANTO","RUDI","SLAMET","SUPARDI","TRI","WARSITO","YULIANA"];
+  const NAMA_BELAKANG = ["SUSANTO","HERMAWAN","PURNOMO","SUPRIYADI","WAHYUDI","HANDOKO","SUTRISNO","ARIFIN","KUSUMA","SIREGAR"];
+  const UNOR = ["TNI AD", "TNI AD", "TNI AL", "TNI AU", "POLRI", "POLRI", "KEMHAN"];
+  const ROMAWI = ["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII"];
+  const DASAR = { "Pensiun": "Skep Pensiun No. KEP", "Meninggal": "Surat Kematian No. SKM", "PTDH": "Skep PTDH No. KEP" };
+  const rows = [];
+  for (let i = 0; i < 64; i++) {
+    const unor = UNOR[acak(UNOR.length)];
+    const a = acak(10), jenis = LAPORAN_JENIS_MUTASI[a < 7 ? 0 : a < 9 ? 1 : 2];   /* pensiun terbanyak */
+    const tanggal = new Date(Date.UTC(2026, 0, 1) + acak(334) * 86400000).toISOString().slice(0, 10);
+    rows.push({
+      nrp: unor === "KEMHAN" ? `19${68 + acak(25)}0${1 + acak(9)}1${acak(9)}19${90 + acak(9)}031${String(1 + acak(998)).padStart(3, "0")}` : String(1e7 + acak(9e7)),
+      nama: `${NAMA_DEPAN[acak(NAMA_DEPAN.length)]} ${NAMA_BELAKANG[acak(NAMA_BELAKANG.length)]}`,
+      unor, jenis, tanggal,
+      dasar: `${DASAR[jenis]}/${100 + acak(800)}/${ROMAWI[+tanggal.slice(5, 7) - 1]}/${tanggal.slice(0, 4)}`,
+      klaim: acak(3) ? "Sudah" : "Belum",
+      pum: acak(4) ? "Tidak" : "Ya",
+      flagging: acak(3) ? "Tidak" : "Ya"
+    });
+  }
+  return rows.sort((x, y) => y.tanggal.localeCompare(x.tanggal));
+})();
+
 /* Laporan Kontrol Penomoran Terakhir KPA — nomor KPA terakhir per UNOR (baris)
    dan Pangkat (kolom). null = belum ada penomoran untuk kombinasi itu ("-"). */
 const LAPORAN_KONTROL_KPA = {

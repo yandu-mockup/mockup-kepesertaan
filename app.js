@@ -14072,9 +14072,10 @@ $("#ur-simpan").onclick = () => {
 renderUploadRekening();
 
 /* ===========================================================================
-   LAPORAN KEPESERTAAN — 9 sub laporan
+   LAPORAN KEPESERTAAN — 10 sub laporan
    ---------------------------------------------------------------------------
-   Semua laporan dihitung dari LAPORAN_PESERTA_BARU (data.js). Tiap layar
+   Semua laporan dihitung dari LAPORAN_PESERTA_BARU (data.js), kecuali Mutasi
+   Peserta dari LAPORAN_MUTASI_PESERTA. Tiap layar
    punya id "lap-…"; filter berid "<layar>-f-<nama>" dan hasil dirender ke
    "<layar>-head" / "-body" / "-metrics" / "-note". Laporan diringkas menjadi
    satu spesifikasi tabel: { head, rows, total, angka, metrics, judul }
@@ -14097,7 +14098,11 @@ const LAP_OPSI = {
   "tahun-daftar":   () => [["", "Semua"], ...lapUnik("tglDaftar", 4).map(t => [t, t])],
   "tahun-tmt":      () => [["", "Semua"], ...lapUnik("tmt", 4).map(t => [t, t])],
   "tahun-tmt-x":    () => lapUnik("tmt", 4).map(t => [t, t]),
-  "gol-pangkat":    () => [["", "Semua Golongan Pangkat"], ...LAPORAN_GOL_PANGKAT.map(g => [g, g])]
+  "gol-pangkat":    () => [["", "Semua Golongan Pangkat"], ...LAPORAN_GOL_PANGKAT.map(g => [g, g])],
+  "unor-mutasi":    () => [["", "Semua UNOR"], ...[...new Set(LAPORAN_MUTASI_PESERTA.map(r => r.unor))].sort().map(u => [u, u])],
+  "jenis-mutasi":   () => [["", "Semua Jenis Mutasi"], ...LAPORAN_JENIS_MUTASI.map(j => [j, j])],
+  "status-klaim":   () => [["", "Semua"], ["Sudah", "Sudah"], ["Belum", "Belum"]],
+  "ya-tidak":       () => [["", "Semua"], ["Ya", "Ya"], ["Tidak", "Tidak"]]
 };
 $$("select[data-opt]").forEach(sel => {
   sel.innerHTML = LAP_OPSI[sel.dataset.opt]().map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join("");
@@ -14356,6 +14361,21 @@ const LAP_LAPORAN = {
     };
   },
 
+  "lap-mutasi-peserta": scr => {
+    const v = n => lapNilai(scr, n), q = v("cari").trim().toLowerCase();
+    const rows = LAPORAN_MUTASI_PESERTA.filter(r =>
+      (!q || r.nrp.includes(q) || r.nama.toLowerCase().includes(q))
+      && ["unor", "jenis", "klaim", "pum", "flagging"].every(k => !v(k) || r[k] === v(k))
+      && (!v("dari") || r.tanggal >= v("dari")) && (!v("sampai") || r.tanggal <= v("sampai")));
+    const pill = (teks, tone) => ({ html: `<span class="pill pill-${tone}">${esc(teks)}</span>` });
+    return {
+      judul: "Daftar Mutasi Peserta", halaman: true, angka: 99,
+      head: ["No", "NRP/NIP", "Nama", "UNOR", "Jenis Mutasi", "Tanggal Mutasi", "Dasar Mutasi", "Status Klaim", "Status PUM KPR", "Status Flagging"],
+      rows: rows.map((r, i) => [i + 1, r.nrp, r.nama, r.unor, r.jenis, r.tanggal.split("-").reverse().join("/"), r.dasar,
+        pill(r.klaim, r.klaim === "Sudah" ? "ok" : "warn"), pill(r.pum, r.pum === "Ya" ? "info" : ""), pill(r.flagging, r.flagging === "Ya" ? "info" : "")])
+    };
+  },
+
   "lap-kontrol-kpa": () => ({
     judul: "Kontrol Penomoran Terakhir KPA", angka: 99, pusat: true,
     headHtml: `<tr><th rowspan="2" style="text-align:center;vertical-align:middle;background:var(--navy);color:var(--surface)">UNOR</th>
@@ -14489,6 +14509,9 @@ $("#lap-peserta-baru-page-size").onchange = () => { lapPage = 1; renderLaporan("
 $("#s-lap-peserta-baru").addEventListener("keydown", e => {
   if (e.key === "Enter" && e.target.tagName === "INPUT") { lapPage = 1; renderLaporan("lap-peserta-baru"); }
 });
+
+$("#lap-mutasi-peserta-page-size").onchange = () => { lapPage = 1; renderLaporan("lap-mutasi-peserta"); };
+$("#lap-mutasi-peserta-f-cari").onkeydown = e => { if (e.key === "Enter") { lapPage = 1; renderLaporan("lap-mutasi-peserta"); } };
 
 /* Kolom "UNOR / Satker": ketik untuk menyaring, atau pilih dari saran. */
 function lapRenderSaranUnor() {

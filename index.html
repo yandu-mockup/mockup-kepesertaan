@@ -111,6 +111,7 @@
       <button class="nav-item nav-child" data-go="lap-kpa-golongan">Laporan Penerbitan KPA Berdasarkan Pangkat/Golongan</button>
       <button class="nav-item nav-child" data-go="lap-kpa-banding-golongan">Laporan Perbandingan Penerbitan KPA Berdasarkan Pangkat/Golongan</button>
       <button class="nav-item nav-child" data-go="lap-kpa-cabang">Laporan Penerbitan KPA Berdasarkan Kantor Cabang</button>
+      <button class="nav-item nav-child" data-go="lap-mutasi-peserta">Mutasi Peserta</button>
     </div>
 
     <button class="nav-item nav-parent" id="nav-rekap-movement" aria-expanded="true">
@@ -5624,6 +5625,86 @@
             </table>
           </div>
           <div class="tbl-note" id="lap-kpa-banding-golongan-note"></div>
+        </div>
+      </section>
+
+      <section class="screen" id="s-lap-mutasi-peserta">
+        <div class="crumb"><span>Beranda</span><span>›</span><span>Kepesertaan</span><span>›</span><span>Laporan</span><span>›</span><b>Mutasi Peserta</b></div>
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Mutasi Peserta</h1>
+            <div class="page-sub">Daftar peserta yang pensiun, meninggal, atau PTDH beserta status klaim, PUM KPR, dan flagging.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">Filter</h3>
+          <div class="grid3">
+            <div class="field" style="margin-bottom:0">
+              <label class="fl caps" for="lap-mutasi-peserta-f-cari">NRP/NIP atau Nama</label>
+              <input class="inp" id="lap-mutasi-peserta-f-cari" placeholder="Masukkan NRP/NIP atau nama">
+            </div>
+            <div class="field" style="margin-bottom:0">
+              <label class="fl caps" for="lap-mutasi-peserta-f-unor">UNOR</label>
+              <select class="inp" id="lap-mutasi-peserta-f-unor" data-opt="unor-mutasi"></select>
+            </div>
+            <div class="field" style="margin-bottom:0">
+              <label class="fl caps" for="lap-mutasi-peserta-f-jenis">Jenis Mutasi</label>
+              <select class="inp" id="lap-mutasi-peserta-f-jenis" data-opt="jenis-mutasi"></select>
+            </div>
+            <div class="field" style="margin-bottom:0">
+              <label class="fl caps" for="lap-mutasi-peserta-f-dari">Tanggal Mutasi Dari</label>
+              <input class="inp" type="date" id="lap-mutasi-peserta-f-dari">
+            </div>
+            <div class="field" style="margin-bottom:0">
+              <label class="fl caps" for="lap-mutasi-peserta-f-sampai">Tanggal Mutasi Sampai</label>
+              <input class="inp" type="date" id="lap-mutasi-peserta-f-sampai">
+            </div>
+            <div class="field" style="margin-bottom:0">
+              <label class="fl caps" for="lap-mutasi-peserta-f-klaim">Status Klaim</label>
+              <select class="inp" id="lap-mutasi-peserta-f-klaim" data-opt="status-klaim"></select>
+            </div>
+            <div class="field" style="margin-bottom:0">
+              <label class="fl caps" for="lap-mutasi-peserta-f-pum">Status PUM KPR</label>
+              <select class="inp" id="lap-mutasi-peserta-f-pum" data-opt="ya-tidak"></select>
+            </div>
+            <div class="field" style="margin-bottom:0">
+              <label class="fl caps" for="lap-mutasi-peserta-f-flagging">Status Flagging</label>
+              <select class="inp" id="lap-mutasi-peserta-f-flagging" data-opt="ya-tidak"></select>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" data-lap-cari="lap-mutasi-peserta">⌕ Tampilkan</button>
+            <button class="btn btn-ghost" data-lap-reset="lap-mutasi-peserta">↺ Reset</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="toolbar" style="justify-content:space-between">
+            <h2 class="card-title" style="margin:0" id="lap-mutasi-peserta-judul">Daftar Mutasi Peserta</h2>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-ghost" data-lap-export="lap-mutasi-peserta">⭳ Download Excel</button>
+              <button class="btn btn-ghost" data-lap-pdf="lap-mutasi-peserta">⭳ Download PDF</button>
+            </div>
+          </div>
+          <div class="tbl-wrap">
+            <table class="wide-table">
+              <thead id="lap-mutasi-peserta-head"></thead>
+              <tbody id="lap-mutasi-peserta-body"></tbody>
+            </table>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;flex-wrap:wrap;gap:10px">
+            <div class="tbl-note" id="lap-mutasi-peserta-note" style="margin:0"></div>
+            <div style="display:flex;align-items:center;gap:14px">
+              <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)">
+                Baris
+                <select class="inp" id="lap-mutasi-peserta-page-size" style="width:64px;height:30px;padding:0 6px;font-size:11px">
+                  <option>10</option><option selected>20</option><option>50</option>
+                </select>
+              </div>
+              <div id="lap-mutasi-peserta-pagination" style="display:flex;gap:4px"></div>
+            </div>
+          </div>
         </div>
       </section>
 
