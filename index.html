@@ -68,7 +68,15 @@
     <button class="nav-item" data-go="non-dapem-keuangan">Rekap III Non Dapem</button>
 
     <button class="nav-item" data-go="sptb">Pengelolaan Surat Pernyataan Tanda Bukti Diri (SPTB)</button>
-    <button class="nav-item" data-go="e-dosir">Manajemen Dokumen Peserta (E-Dosir)</button>
+    <button class="nav-item nav-parent" id="nav-e-dosir" aria-expanded="true">
+      <span>E-Dosir</span><span class="chevron">⌄</span>
+    </button>
+    <div class="nav-children" id="nav-e-dosir-children">
+      <button class="nav-item nav-child" data-go="e-dosir-upload">Upload &amp; Proses</button>
+      <button class="nav-item nav-child" data-go="e-dosir">Dashboard</button>
+      <button class="nav-item nav-child" data-go="e-dosir-klaim">Detail Klaim</button>
+      <button class="nav-item nav-child" data-go="e-dosir-kpa">KPA Kantor Cabang</button>
+    </div>
     <button class="nav-item nav-parent" id="nav-request-umum" aria-expanded="true">
       <span>Pengelolaan Request Umum</span><span class="chevron">⌄</span>
     </button>
@@ -2290,111 +2298,235 @@
         </div>
       </section>
 
-      <section class="screen" id="s-e-dosir">
-        <div class="crumb"><span>🏠 Beranda</span><span>›</span><span>Kepesertaan</span><span>›</span><b>Dashboard E-Dosir</b></div>
+      <section class="screen" id="s-e-dosir-upload">
+        <div class="crumb"><span>Beranda</span><span>›</span><span>Kepesertaan</span><span>›</span><span>E-Dosir</span><span>›</span><b>Upload &amp; Proses</b></div>
         <div class="page-head">
           <div>
-            <h1 class="page-title">Dashboard E-Dosir</h1>
-            <div class="page-sub">Rekapitulasi digitalisasi dokumen peserta per kantor cabang, bersumber langsung dari aplikasi E-Dosir.</div>
+            <h2 class="page-title">Upload &amp; Proses</h2>
+            <div class="page-sub">Unggah dan proses data E-Dosir.</div>
           </div>
         </div>
+        <div class="tabs">
+          <button class="tab active" data-edu-tab="upload">Upload</button>
+          <button class="tab" data-edu-tab="validasi">Validasi</button>
+        </div>
 
-        <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px">
-            <div style="display:flex;align-items:center;gap:12px">
-              <div style="width:38px;height:38px;border-radius:9px;background:var(--blue-soft);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0">🗓</div>
-              <div>
-                <label class="fl caps" style="display:block;margin-bottom:4px">Tahun Rekap</label>
-                <select class="inp" id="edosir-tahun" style="width:140px">
-                  <option>2026</option>
-                  <option>2025</option>
-                  <option>2024</option>
-                </select>
+        <div class="card" id="edu-pane-upload">
+          <div style="display:flex;justify-content:flex-end;margin-bottom:4px">
+            <button class="btn btn-info btn-sm" id="edu-format">▤ Format Penamaan Berkas</button>
+          </div>
+          <div class="grid2">
+            <div class="field" id="edu-kpa-field">
+              <label class="fl" for="edu-kpa">KPA <span class="req">*</span></label>
+              <div style="display:flex;gap:8px">
+                <div class="search-box" style="max-width:none;flex:1"><span>⌕</span><input id="edu-kpa" autocomplete="off" placeholder="Cari No. KPA / Nama Peserta..."></div>
+                <button class="btn btn-primary" id="edu-cari">Cari</button>
               </div>
-            </div>
-            <div style="display:flex;align-items:center;gap:16px">
-              <div style="font-size:12.5px;color:var(--muted)" id="edosir-jml-cabang"></div>
-              <button class="btn btn-ghost" id="edosir-export">📄 Export Excel</button>
+              <div class="autocomplete-list" id="edu-kpa-list"></div>
+              <div class="hint" id="edu-kpa-info"></div>
             </div>
           </div>
-        </div>
 
-        <div class="metrics" style="grid-template-columns:repeat(3,1fr);margin-top:16px;margin-bottom:11px">
-          <div class="metric">
-            <div class="metric-lbl">🗄 SALDO AWAL</div>
-            <div class="metric-val" id="edosir-m-saldo" style="font-size:24px"></div>
-            <div class="metric-sub">Terdigitalisasi sebelum <span id="edosir-m-tahun-1"></span></div>
-          </div>
-          <div class="metric">
-            <div class="metric-lbl">📨 MASUK <span id="edosir-m-tahun-2"></span></div>
-            <div class="metric-val" id="edosir-m-masuk" style="font-size:24px"></div>
-            <div class="metric-sub">Januari – Desember</div>
-          </div>
-          <div class="metric" style="background:var(--blue-soft)">
-            <div class="metric-lbl">📚 TOTAL DOKUMEN</div>
-            <div class="metric-val navy" id="edosir-m-total" style="font-size:24px"></div>
-            <div class="metric-sub">Saldo awal + tahun berjalan</div>
-          </div>
-        </div>
-        <div class="metrics" style="grid-template-columns:repeat(3,1fr)">
-          <div class="metric">
-            <div class="metric-lbl">🏢 DATA REAL</div>
-            <div class="metric-val" id="edosir-m-real" style="font-size:24px"></div>
-            <div class="metric-sub">Pembanding di cabang</div>
-          </div>
-          <div class="metric">
-            <div class="metric-lbl">🎯 CAPAIAN NASIONAL</div>
-            <div class="metric-val ok" id="edosir-m-capaian" style="font-size:24px"></div>
-            <div class="progress-track" style="margin-top:9px"><div class="progress-fill" id="edosir-m-capaian-bar" style="background:var(--green)"></div></div>
-          </div>
-          <div></div>
-        </div>
-
-        <div class="grid2" style="align-items:start">
-          <div class="card">
-            <h2 class="card-title" style="margin-bottom:2px">Dokumen Masuk per Bulan</h2>
-            <div class="page-sub" style="margin:0 0 14px">Akumulasi seluruh kantor cabang, tahun <span id="edosir-chart-tahun"></span></div>
-            <div id="edosir-chart-bulan"></div>
-          </div>
-          <div class="card">
-            <h2 class="card-title" style="margin-bottom:2px">Komposisi Capaian</h2>
-            <div class="page-sub" style="margin:0 0 14px">Sebaran <span id="edosir-jml-cabang-2"></span> kantor cabang</div>
-            <div id="edosir-komposisi"></div>
-          </div>
-        </div>
-
-        <div class="grid2" style="align-items:start">
-          <div class="card">
-            <h2 class="card-title" style="margin-bottom:2px">10 Cabang dengan Dokumen Terbanyak</h2>
-            <div class="page-sub" style="margin:0 0 14px">Total dokumen = saldo awal + tahun berjalan</div>
-            <div id="edosir-chart-top10"></div>
-          </div>
-          <div class="card">
-            <h2 class="card-title" style="margin-bottom:2px">↘ 5 Capaian Terendah</h2>
-            <div class="page-sub" style="margin:0 0 14px">Cabang yang paling tertinggal dari data real</div>
-            <div id="edosir-terendah" style="display:flex;flex-direction:column;gap:16px"></div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap">
-            <div>
-              <h2 class="card-title" style="margin-bottom:2px">Rekapitulasi per Kantor Cabang</h2>
-              <div class="page-sub" style="margin:0" id="edosir-tbl-sub"></div>
-            </div>
-            <div class="search-box" style="max-width:240px"><span>⌕</span><input id="edosir-search" placeholder="Cari kantor cabang..."></div>
-          </div>
-          <div class="tbl-wrap" style="margin-top:14px">
+          <div id="edu-dokumen" hidden>
+          <h4 class="section-title" style="margin-top:18px">Daftar Dokumen</h4>
+          <div class="hint" id="edu-jumlah" style="margin-bottom:8px"></div>
+          <div class="tbl-wrap">
             <table>
-              <thead><tr id="edosir-thead"></tr></thead>
-              <tbody id="edosir-tbody"></tbody>
-              <tfoot><tr id="edosir-tfoot"></tr></tfoot>
+              <thead><tr><th>No</th><th>Jenis Dokumen</th><th>Upload Berkas</th></tr></thead>
+              <tbody id="edu-daftar"></tbody>
             </table>
           </div>
-          <div style="display:flex;justify-content:flex-end;margin-top:10px">
-            <div id="edosir-pager" style="display:flex;gap:4px"></div>
+
+          <div class="form-actions">
+            <button class="btn btn-ghost" id="edu-batal">Batal</button>
+            <button class="btn btn-primary" id="edu-proses">Upload &amp; Proses</button>
           </div>
-          <div class="hint" style="margin-top:10px">Total = Saldo Awal + dokumen masuk Januari–Desember. Capaian = Total ÷ Real × 100%.</div>
+          </div>
+        </div>
+
+        <div class="card" id="edu-pane-validasi" hidden>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px">
+            <div class="page-sub" style="margin:0" id="edu-val-sub"></div>
+            <button class="btn btn-ghost" id="edu-export" disabled>📄 Export Excel Tidak Sesuai</button>
+          </div>
+          <div class="metrics m3">
+            <div class="metric"><div class="metric-lbl">Berkas Diunggah</div><div class="metric-val navy" id="edu-m-total">0</div></div>
+            <div class="metric"><div class="metric-lbl">Sesuai Format</div><div class="metric-val ok" id="edu-m-ok">0</div></div>
+            <div class="metric"><div class="metric-lbl">Terkena Validasi</div><div class="metric-val bad" id="edu-m-bad">0</div></div>
+          </div>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>No</th><th>Nama Berkas</th><th>KPA</th><th>Keterangan</th><th>Status</th></tr></thead>
+              <tbody id="edu-val-tbody"></tbody>
+            </table>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;flex-wrap:wrap;gap:10px">
+            <div class="tbl-note" id="edu-val-count" style="margin:0"></div>
+            <div id="edu-val-pager" style="display:flex;gap:4px"></div>
+          </div>
+          <div class="form-actions" style="align-items:center">
+            <div class="hint" id="edu-submit-hint" style="margin:0 auto 0 0"></div>
+            <button class="btn btn-primary" id="edu-submit" disabled>✓ Submit</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" id="s-e-dosir">
+        <div class="crumb"><span>Beranda</span><span>›</span><span>Kepesertaan</span><span>›</span><span>E-Dosir</span><span>›</span><b>Dashboard</b></div>
+        <div class="page-head">
+          <div>
+            <h2 class="page-title">Dashboard E-Dosir</h2>
+            <div class="page-sub">Capaian digitalisasi berkas klaim ke E-Dosir.</div>
+          </div>
+        </div>
+
+        <div class="metrics m4 metrics-ico">
+          <div class="metric">
+            <div class="metric-top"><span class="metric-ico tone-info">📋</span><span class="pill pill-info">Total</span></div>
+            <div class="metric-val navy" id="edd-total"></div>
+            <div class="metric-sub">Total Klaim Unik (Yandu)</div>
+            <div class="progress-track"><div class="progress-fill tone-info" id="edd-total-bar"></div></div>
+          </div>
+          <div class="metric">
+            <div class="metric-top"><span class="metric-ico tone-ok">✅</span><span class="pill pill-ok" id="edd-pct-sudah"></span></div>
+            <div class="metric-val ok" id="edd-sudah"></div>
+            <div class="metric-sub">Sudah Di-E-Dosirkan</div>
+            <div class="progress-track"><div class="progress-fill tone-ok" id="edd-sudah-bar"></div></div>
+          </div>
+          <div class="metric">
+            <div class="metric-top"><span class="metric-ico tone-bad">⚠</span><span class="pill pill-bad" id="edd-pct-belum"></span></div>
+            <div class="metric-val bad" id="edd-belum"></div>
+            <div class="metric-sub">Belum Di-E-Dosirkan</div>
+            <div class="progress-track"><div class="progress-fill tone-bad" id="edd-belum-bar"></div></div>
+          </div>
+          <div class="metric">
+            <div class="metric-top"><span class="metric-ico tone-warn">🏢</span><span class="pill pill-warn">Aktif</span></div>
+            <div class="metric-val warn" id="edd-cabang"></div>
+            <div class="metric-sub">Kantor Cabang Terpantau</div>
+            <div class="progress-track"><div class="progress-fill tone-warn" id="edd-cabang-bar"></div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom:2px">Distribusi Status</h3>
+          <div class="page-sub" style="margin:0 0 14px">Keseluruhan klaim unik yang diproses</div>
+          <hr class="hr-card">
+          <div class="donut-row">
+            <div id="edd-donut"></div>
+            <div id="edd-legend"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap">
+            <div>
+              <h3 class="card-title" style="margin-bottom:2px">Progress Per Kantor Cabang</h3>
+              <div class="page-sub" style="margin:0">Diurutkan berdasarkan persentase capaian tertinggi</div>
+            </div>
+            <span class="pill pill-info" id="edd-jml-kancab"></span>
+          </div>
+          <hr class="hr-card" style="margin-top:14px">
+          <div id="edd-progress"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;flex-wrap:wrap;gap:10px">
+            <div class="tbl-note" id="edd-count" style="margin:0"></div>
+            <div id="edd-pager" style="display:flex;gap:4px"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" id="s-e-dosir-klaim">
+        <div class="crumb"><span>Beranda</span><span>›</span><span>Kepesertaan</span><span>›</span><span>E-Dosir</span><span>›</span><b>Detail Klaim</b></div>
+        <div class="page-head">
+          <div>
+            <h2 class="page-title">Detail Klaim</h2>
+            <div class="page-sub">Daftar klaim beserta status berkasnya di E-Dosir (data contoh).</div>
+          </div>
+          <button class="btn btn-ghost" id="edk-export">📄 Export Excel</button>
+        </div>
+
+        <div class="card">
+          <div id="edk-kriteria"></div>
+          <button class="btn btn-info btn-sm" id="edk-tambah">+ Tambah Filter</button>
+          <div class="form-actions">
+            <button class="btn btn-ghost" id="edk-btn-reset">↺ Reset</button>
+            <button class="btn btn-primary" id="edk-btn-cari">⌕ Cari</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>No</th><th>KPA</th><th>Nama Peserta</th><th>Kantor Cabang</th><th>Jenis Klaim</th><th>Tanggal Klaim</th><th>Tahun Upload E-Dosir</th><th>Keterangan</th><th>Status</th></tr></thead>
+              <tbody id="edk-tbody"></tbody>
+            </table>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;flex-wrap:wrap;gap:10px">
+            <div class="tbl-note" id="edk-count" style="margin:0"></div>
+            <div id="edk-pager" style="display:flex;gap:4px"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" id="s-e-dosir-kpa">
+        <div class="crumb"><span>Beranda</span><span>›</span><span>Kepesertaan</span><span>›</span><span>E-Dosir</span><span>›</span><b>KPA Kantor Cabang</b></div>
+        <div class="page-head">
+          <div>
+            <h2 class="page-title">KPA Kantor Cabang</h2>
+            <div class="page-sub">Jumlah folder KPA per kantor cabang berdasarkan data folder E-Dosir.</div>
+          </div>
+          <button class="btn btn-ghost" id="kpc-export">📄 Export Excel</button>
+        </div>
+
+        <div class="card" style="margin-bottom:16px">
+          <div id="kpc-kriteria"></div>
+          <button class="btn btn-info btn-sm" id="kpc-tambah">+ Tambah Filter</button>
+          <div class="form-actions">
+            <button class="btn btn-ghost" id="kpc-btn-reset">↺ Reset</button>
+            <button class="btn btn-primary" id="kpc-btn-cari">⌕ Cari</button>
+          </div>
+        </div>
+
+        <div class="metrics m4">
+          <div class="metric"><div class="metric-lbl">Folder KPA Unik</div><div class="metric-val navy" id="kpc-m-unik"></div></div>
+          <div class="metric"><div class="metric-lbl">Kantor Cabang</div><div class="metric-val" id="kpc-m-cabang"></div></div>
+          <div class="metric"><div class="metric-lbl">Total Baris</div><div class="metric-val" id="kpc-m-baris"></div></div>
+          <div class="metric"><div class="metric-lbl">KPA Ganda</div><div class="metric-val bad" id="kpc-m-ganda"></div></div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom:2px">Jumlah Folder KPA per Kantor Cabang</h3>
+          <div class="page-sub" style="margin:0 0 14px">Klik nama kantor cabang untuk melihat nominatif KPA-nya.</div>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>No</th><th>Kantor Cabang</th><th>KPA Unik</th><th>Total Baris</th><th>KPA Ganda</th><th>Tahun Upload</th></tr></thead>
+              <tbody id="kpc-tbody"></tbody>
+              <tfoot><tr id="kpc-tfoot"></tr></tfoot>
+            </table>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;flex-wrap:wrap;gap:10px">
+            <div class="tbl-note" id="kpc-count" style="margin:0"></div>
+            <div id="kpc-pager" style="display:flex;gap:4px"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px">
+            <div>
+              <h3 class="card-title" style="margin-bottom:2px">Nominatif KPA</h3>
+              <div class="page-sub" style="margin:0" id="kpc-nom-sub"></div>
+            </div>
+            <button class="btn btn-primary" id="kpc-unduh">⤓ Download Nominatif</button>
+          </div>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>No</th><th>No. KPA</th><th>Kantor Cabang</th><th>Tahun Upload</th></tr></thead>
+              <tbody id="kpc-nom-tbody"></tbody>
+            </table>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;flex-wrap:wrap;gap:10px">
+            <div class="tbl-note" id="kpc-nom-count" style="margin:0"></div>
+            <div id="kpc-nom-pager" style="display:flex;gap:4px"></div>
+          </div>
         </div>
       </section>
 

@@ -173,7 +173,10 @@ dipinjam dari folder induk.
 |---|---|
 | Dashboard | Kartu ringkasan + pintasan modul |
 | Pengelolaan Surat Pernyataan Tanda Bukti Diri (SPTB) | Pemantauan status Surat Pernyataan Tanda Bukti Diri |
-| Manajemen Dokumen Peserta (E-Dosir) | Rekap digitalisasi dokumen per kantor cabang |
+| E-Dosir › Upload & Proses | Unggah folder, atau berkas untuk satu KPA |
+| E-Dosir › Dashboard | Capaian klaim yang sudah/belum di-E-Dosirkan, per kantor cabang |
+| E-Dosir › Detail Klaim | Daftar klaim beserta status E-Dosir |
+| E-Dosir › KPA Kantor Cabang | Jumlah folder KPA per kantor cabang + nominatif KPA |
 | Pengelolaan Request Umum | Informasi pemutakhiran data dari Kantor Cabang ke Divisi Kepesertaan |
 | ○ Pengelolaan Alih Status Peserta | — |
 | ○ List Peserta | — |

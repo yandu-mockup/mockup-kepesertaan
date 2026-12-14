@@ -4065,223 +4065,467 @@ document.addEventListener("click", e => {
 
 /* ================================================================ E-DOSIR */
 const EDOSIR_BULAN_LABEL = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
-let edosirSort  = { col: "nama", dir: 1 };
-let edosirPager = { hal: 1, per: 10 };
 
-const edosirTotal = c => c.saldoAwal + c.bulan.reduce((a, b) => a + b, 0);
+/* Filter bertingkat (Detail Klaim & KPA Kantor Cabang) — pola sama dengan
+   Daftar Iuran Premi: tiap baris = { f: kunci filter, v: nilai }. Elemen yang
+   dipakai: #<id>-kriteria, -tambah, -btn-reset, -btn-cari. defs[0] jadi baris
+   awal; def dengan `opsi` tampil sebagai dropdown, sisanya isian teks.
+   Isian baru berlaku setelah Cari — baca lewat terapan(). */
+function pasangKriteria(id, defs, onCari) {
+  const awal = () => [{ f: defs[0].k, v: "" }];
+  let isi = awal(), terapan = awal();
+  const wadah = $(`#${id}-kriteria`);
 
-function edosirAggregates() {
-  const rows = DATA_EDOSIR_CABANG;
-  const saldoAwal = rows.reduce((s, c) => s + c.saldoAwal, 0);
-  const bulanTotal = EDOSIR_BULAN_LABEL.map((_, i) => rows.reduce((s, c) => s + c.bulan[i], 0));
-  const masuk = bulanTotal.reduce((a, b) => a + b, 0);
-  const total = saldoAwal + masuk;
-  const dataReal = EDOSIR_DATA_REAL_NASIONAL;
-  const capaian = total / dataReal * 100;
-  const top10 = [...rows].sort((a, b) => edosirTotal(b) - edosirTotal(a)).slice(0, 10);
-  const terendah = rows
-    .filter(c => c.real != null)
-    .map(c => ({ nama: c.nama, capaian: edosirTotal(c) / c.real * 100 }))
-    .sort((a, b) => a.capaian - b.capaian);
-  return { rows, saldoAwal, bulanTotal, masuk, total, dataReal, capaian, top10, terendah };
-}
+  const render = () => {
+    wadah.innerHTML = isi.map((k, i) => {
+      const d = defs.find(x => x.k === k.f);
+      const isian = d.opsi
+        ? `<select class="inp" data-k-v="${i}" aria-label="${d.label}" style="flex:1;width:auto"><option value="">Semua ${d.label}</option>${
+            d.opsi().map(([v, l]) => `<option value="${esc(String(v))}"${String(v) === k.v ? " selected" : ""}>${esc(String(l))}</option>`).join("")}</select>`
+        : `<div class="search-box" style="max-width:none"><span>⌕</span><input data-k-v="${i}" aria-label="${d.label}" value="${esc(k.v)}" placeholder="Cari ${d.label}..."></div>`;
+      return `<div class="filter-row">
+        <select class="inp" data-k-f="${i}" aria-label="Filter berdasarkan" style="width:220px">${defs.map(x => `<option value="${x.k}"${x.k === k.f ? " selected" : ""}>${x.label}</option>`).join("")}</select>
+        ${isian}
+        <button class="btn btn-ghost btn-sm" data-k-hapus="${i}" title="Hapus filter"${isi.length === 1 ? " disabled" : ""}>×</button>
+      </div>`;
+    }).join("");
+    $(`#${id}-tambah`).disabled = isi.length >= defs.length;
+  };
+  const baca = () => wadah.querySelectorAll("[data-k-v]").forEach(el => { isi[+el.dataset.kV].v = el.value.trim(); });
+  const cari = () => { baca(); terapan = isi.map(k => ({ ...k })); onCari(); };
 
-/* ---- Grafik batang ringan berbasis SVG (thin marks, rounded data-end,
-   gridline resesif, tooltip native via <title>) — dipakai untuk 2 chart. */
-function edosirRoundedTopPath(x, y, w, h, r) {
-  r = Math.max(0, Math.min(r, w / 2, h));
-  return `M${x},${y + h} L${x},${y + r} Q${x},${y} ${x + r},${y} L${x + w - r},${y} Q${x + w},${y} ${x + w},${y + r} L${x + w},${y + h} Z`;
-}
-function edosirRoundedRightPath(x, y, w, h, r) {
-  r = Math.max(0, Math.min(r, h / 2, w));
-  return `M${x},${y} L${x + w - r},${y} Q${x + w},${y} ${x + w},${y + r} L${x + w},${y + h - r} Q${x + w},${y + h} ${x + w - r},${y + h} L${x},${y + h} Z`;
-}
-function edosirNiceMax(v) {
-  if (v <= 0) return 10;
-  const mag  = Math.pow(10, Math.floor(Math.log10(v)));
-  const norm = v / mag;
-  const nice = norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 2.5 ? 2.5 : norm <= 5 ? 5 : 10;
-  return nice * mag;
-}
-const edosirFmtRb = v => v === 0 ? "0" : (v / 1000).toLocaleString("id-ID", { maximumFractionDigits: 1 }) + " rb";
-
-function renderBarChartVertical(containerId, labels, values) {
-  const w = 460, h = 260, padL = 44, padB = 26, padT = 10, padR = 10;
-  const plotW = w - padL - padR, plotH = h - padT - padB;
-  const maxVal = edosirNiceMax(Math.max(...values, 1));
-  const ticks  = 4;
-  const slotW  = plotW / values.length;
-  const barW   = Math.max(6, slotW - 10);
-
-  let svg = "";
-  for (let i = 0; i <= ticks; i++) {
-    const val = maxVal * i / ticks;
-    const y = padT + plotH - (val / maxVal) * plotH;
-    svg += `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="var(--line-soft)" stroke-width="1"/>`;
-    svg += `<text x="${padL - 8}" y="${y + 3}" text-anchor="end" font-size="9.5" fill="var(--muted)">${edosirFmtRb(val)}</text>`;
-  }
-  values.forEach((v, i) => {
-    const x = padL + i * slotW + (slotW - barW) / 2;
-    const barH = maxVal ? (v / maxVal) * plotH : 0;
-    const y = padT + plotH - barH;
-    if (barH > 0) svg += `<path d="${edosirRoundedTopPath(x, y, barW, barH, 3)}" fill="var(--navy)"><title>${esc(labels[i])}: ${v.toLocaleString("id-ID")}</title></path>`;
-    svg += `<text x="${x + barW / 2}" y="${h - padB + 14}" text-anchor="middle" font-size="10" fill="var(--muted)">${esc(labels[i])}</text>`;
+  $(`#${id}-tambah`).onclick = () => {
+    baca();
+    isi.push({ f: defs.find(x => !isi.some(k => k.f === x.k)).k, v: "" });
+    render();
+  };
+  $(`#${id}-btn-cari`).onclick = cari;
+  $(`#${id}-btn-reset`).onclick = () => { isi = awal(); render(); cari(); };
+  wadah.addEventListener("click", e => {
+    const hapus = e.target.closest("[data-k-hapus]");
+    if (!hapus) return;
+    baca();
+    isi.splice(+hapus.dataset.kHapus, 1);
+    render();
   });
-  $(`#${containerId}`).innerHTML = `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block" role="img" aria-label="Grafik dokumen masuk per bulan">${svg}</svg>`;
-}
-
-function renderBarChartHorizontal(containerId, labels, values) {
-  const w = 460, rowH = 26, gap = 9, padL = 92, padR = 46, padT = 6, padB = 22;
-  const plotW = w - padL - padR;
-  const h = padT + padB + values.length * (rowH + gap) - gap;
-  const maxVal = edosirNiceMax(Math.max(...values, 1));
-  const ticks  = 4;
-
-  let svg = "";
-  for (let i = 0; i <= ticks; i++) {
-    const val = maxVal * i / ticks;
-    const x = padL + (val / maxVal) * plotW;
-    svg += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${h - padB}" stroke="var(--line-soft)" stroke-width="1"/>`;
-    svg += `<text x="${x}" y="${h - padB + 14}" text-anchor="middle" font-size="9.5" fill="var(--muted)">${edosirFmtRb(val)}</text>`;
-  }
-  values.forEach((v, i) => {
-    const y = padT + i * (rowH + gap);
-    const barW = maxVal ? (v / maxVal) * plotW : 0;
-    svg += `<text x="${padL - 8}" y="${y + rowH / 2 + 3}" text-anchor="end" font-size="10.5" fill="var(--body)" font-weight="600">${esc(labels[i])}</text>`;
-    if (barW > 0) svg += `<path d="${edosirRoundedRightPath(padL, y, barW, rowH, 3)}" fill="var(--navy)"><title>${esc(labels[i])}: ${v.toLocaleString("id-ID")}</title></path>`;
+  wadah.addEventListener("change", e => {
+    const jenis = e.target.closest("[data-k-f]");
+    if (!jenis) return;
+    baca();
+    isi[+jenis.dataset.kF] = { f: jenis.value, v: "" };   /* ganti jenis → isian dikosongkan */
+    render();
   });
-  $(`#${containerId}`).innerHTML = `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block" role="img" aria-label="Grafik 10 cabang dengan dokumen terbanyak">${svg}</svg>`;
+  wadah.addEventListener("keydown", e => {
+    if (e.key === "Enter" && e.target.matches("input[data-k-v]")) cari();
+  });
+  render();
+  return { terapan: () => terapan };
 }
 
-function edosirKomposisiRow(color, label, count, total) {
-  return `
-    <div style="display:flex;align-items:center;gap:10px">
-      <span style="width:9px;height:9px;border-radius:50%;background:${color};flex-shrink:0"></span>
-      <span style="flex:1;font-size:12.5px">${label}</span>
-      <span class="t-strong" style="font-size:13px">${count}</span>
-      <span style="color:var(--muted);font-size:11.5px;width:38px;text-align:right">${total ? Math.round(count / total * 100) : 0}%</span>
-    </div>`;
-}
-function renderEdosirKomposisi(agg) {
-  const total = agg.rows.length;
-  /* Rincian real hanya tersedia untuk 5 cabang capaian terendah (lihat
-     panel di sampingnya) — seluruh cabang lain dipastikan sudah ≥100%
-     karena capaian nasional sudah di atas 100%. */
-  $("#edosir-komposisi").innerHTML = `
-    <div class="progress-track" style="height:8px"><div class="progress-fill" style="width:100%;background:var(--green)"></div></div>
-    <div style="display:flex;flex-direction:column;gap:12px;margin-top:16px">
-      ${edosirKomposisiRow("var(--green)", "Capaian ≥ 100%", total, total)}
-      ${edosirKomposisiRow("var(--amber)", "Capaian 90–99%", 0, total)}
-      ${edosirKomposisiRow("var(--red)", "Capaian &lt; 90%", 0, total)}
-    </div>`;
+/* ---- KPA Kantor Cabang ---- */
+let kpcPager    = { hal: 1, per: 10 };
+let kpcNomPager = { hal: 1, per: 10 };
+let kpcPilih    = "";   /* kantor cabang yang nominatifnya ditampilkan */
+const KPC_TAHUN = Object.keys(EDOSIR_PORSI_TAHUN).map(Number).sort((a, b) => b - a);
+const kpcAngka  = v => v.toLocaleString("id-ID");
+const kpcPorsi  = (n, tahun) => tahun ? Math.round(n * EDOSIR_PORSI_TAHUN[tahun] / 100) : n;
+
+const kpcFilter = pasangKriteria("kpc", [
+  { k:"cabang", label:"Kantor Cabang", opsi: () => DATA_EDOSIR_FOLDER.map(c => c.nama).sort().map(n => [n, n]) },
+  { k:"tahun",  label:"Tahun",         opsi: () => KPC_TAHUN.map(t => [t, t]) }
+], () => { kpcPager.hal = 1; kpcNomPager.hal = 1; renderKpaCabang(); });
+const kpcNilai = f => (kpcFilter.terapan().find(k => k.f === f) || {}).v || "";
+
+function kpcRows() {
+  const cabang = kpcNilai("cabang"), tahun = +kpcNilai("tahun");
+  return DATA_EDOSIR_FOLDER
+    .filter(c => !cabang || c.nama === cabang)
+    .map(c => {
+      const unik = kpcPorsi(c.unik, tahun), ganda = kpcPorsi(c.ganda, tahun);
+      return { nama: c.nama, unik, ganda, baris: unik + ganda, tahun: tahun ? String(tahun) : KPC_TAHUN.join(", ") };
+    })
+    .sort((a, b) => b.unik - a.unik);
 }
 
-function renderEdosirTerendah(agg) {
-  $("#edosir-terendah").innerHTML = agg.terendah.map(t => `
-    <div>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-        <span class="t-strong" style="font-size:12.5px">${esc(t.nama)}</span>
-        <span class="t-strong" style="color:var(--green-ink);font-size:12.5px">${t.capaian.toFixed(2).replace(".", ",")}%</span>
-      </div>
-      <div class="progress-track" style="height:7px"><div class="progress-fill" style="width:100%;background:var(--green)"></div></div>
+/* Nominatif dibangkitkan per baris yang tampil saja (jumlahnya puluhan ribu) */
+function kpcNominatif(cabang, i) {
+  const urut = DATA_EDOSIR_FOLDER.findIndex(c => c.nama === cabang);
+  const prefix = (urut < 24 ? "A" : "B") + String.fromCharCode(67 + urut % 24);   /* unik per cabang */
+  const filter = +kpcNilai("tahun");
+  let sisa = (i * 37) % 100;
+  const tahun = filter || KPC_TAHUN.find(t => (sisa -= EDOSIR_PORSI_TAHUN[t]) < 0);
+  return { kpa: prefix + String(451 + i * 3).padStart(6, "0"), tahun };
+}
+
+function renderKpaCabang() {
+  const rows = kpcRows();
+  const jml = k => rows.reduce((s, c) => s + c[k], 0);
+  $("#kpc-m-unik").textContent   = kpcAngka(jml("unik"));
+  $("#kpc-m-cabang").textContent = rows.length;
+  $("#kpc-m-baris").textContent  = kpcAngka(jml("baris"));
+  $("#kpc-m-ganda").textContent  = kpcAngka(jml("ganda"));
+
+  if (!rows.some(c => c.nama === kpcPilih)) kpcPilih = rows[0].nama;
+  const pg = pagerPotong(rows, kpcPager);
+  $("#kpc-tbody").innerHTML = pg.hal.map((c, i) => `
+    <tr class="${c.nama === kpcPilih ? "row-sorot" : ""}">
+      <td>${pg.mulai + i + 1}</td>
+      <td><button class="t-name" data-kpc-pilih="${esc(c.nama)}">${esc(c.nama)}</button></td>
+      <td class="t-strong">${kpcAngka(c.unik)}</td>
+      <td>${kpcAngka(c.baris)}</td>
+      <td class="bad-txt">${kpcAngka(c.ganda)}</td>
+      <td>${esc(c.tahun)}</td>
+    </tr>`).join("");
+  $("#kpc-tfoot").innerHTML = `
+    <td></td><td>Total</td><td>${kpcAngka(jml("unik"))}</td><td>${kpcAngka(jml("baris"))}</td><td>${kpcAngka(jml("ganda"))}</td><td></td>`;
+  $("#kpc-count").innerHTML = pagerNote(pg, "kantor cabang", "");
+  $("#kpc-pager").innerHTML = pagerHtml(kpcPager, pg, "data-kpc-hal");
+
+  renderKpaNominatif();
+}
+
+function renderKpaNominatif() {
+  const c = kpcRows().find(x => x.nama === kpcPilih);
+  const pg = pagerPotong(Array.from({ length: c.unik }, (_, i) => i), kpcNomPager);
+  $("#kpc-nom-sub").textContent = `${c.nama} — ${kpcAngka(c.unik)} folder KPA unik.`;
+  $("#kpc-nom-tbody").innerHTML = pg.hal.map(i => {
+    const n = kpcNominatif(c.nama, i);
+    return `<tr><td>${i + 1}</td><td class="t-strong">${esc(n.kpa)}</td><td>${esc(c.nama)}</td><td>${n.tahun}</td></tr>`;
+  }).join("");
+  $("#kpc-nom-count").innerHTML = pagerNote(pg, "folder KPA", "");
+  $("#kpc-nom-pager").innerHTML = pagerHtml(kpcNomPager, pg, "data-kpc-nom-hal");
+}
+
+$("#kpc-export").onclick = () => toast("Jumlah folder KPA per kantor cabang diekspor ke Excel.");
+$("#kpc-unduh").onclick  = () => toast(`Nominatif KPA ${kpcPilih} diunduh.`, "ok");
+document.addEventListener("click", e => {
+  const pilih = e.target.closest("[data-kpc-pilih]");
+  if (pilih) { kpcPilih = pilih.dataset.kpcPilih; kpcNomPager.hal = 1; renderKpaCabang(); return; }
+  const hal = e.target.closest("[data-kpc-hal]");
+  if (hal) { kpcPager.hal = +hal.dataset.kpcHal; renderKpaCabang(); return; }
+  const halNom = e.target.closest("[data-kpc-nom-hal]");
+  if (halNom) { kpcNomPager.hal = +halNom.dataset.kpcNomHal; renderKpaNominatif(); }
+});
+
+/* ---- Dashboard E-Dosir & Detail Klaim ---- */
+let edkPager = { hal: 1, per: 10 };
+let eddPager = { hal: 1, per: 10 };
+
+function renderEdosirDashboard() {
+  const rows = DATA_EDOSIR_KLAIM_CABANG
+    .map(c => ({ ...c, total: c.sudah + c.belum, capaian: c.sudah / (c.sudah + c.belum) * 100 }))
+    .sort((a, b) => b.capaian - a.capaian);
+  const sudah = rows.reduce((s, c) => s + c.sudah, 0);
+  const belum = rows.reduce((s, c) => s + c.belum, 0);
+  const total = sudah + belum;
+  const pSudah = Math.round(sudah / total * 100), pBelum = 100 - pSudah;
+  const fmt = v => v.toLocaleString("id-ID");
+
+  [["total", total, 100], ["sudah", sudah, pSudah], ["belum", belum, pBelum], ["cabang", rows.length, 100]]
+    .forEach(([k, v, lebar]) => {
+      $(`#edd-${k}`).textContent = fmt(v);
+      $(`#edd-${k}-bar`).style.width = lebar + "%";
+    });
+  $("#edd-pct-sudah").textContent = pSudah + "%";
+  $("#edd-pct-belum").textContent = pBelum + "%";
+  $("#edd-jml-kancab").textContent = `${rows.length} Kancab`;
+
+  /* pathLength=100 membuat panjang busur sama dengan persentasenya */
+  const busur = (warna, panjang, mulai, label) =>
+    `<circle cx="60" cy="60" r="48" fill="none" stroke="${warna}" stroke-width="18" pathLength="100"
+       stroke-dasharray="${panjang} ${100 - panjang}" stroke-dashoffset="${-mulai}" transform="rotate(-90 60 60)"><title>${label}</title></circle>`;
+  $("#edd-donut").innerHTML = `
+    <svg viewBox="0 0 120 120" class="donut" role="img" aria-label="Capaian E-Dosir ${pSudah}%">
+      ${busur("var(--navy)", pSudah, 0, `Sudah E-Dosir: ${fmt(sudah)}`)}
+      ${busur("var(--amber)", pBelum, pSudah, `Belum E-Dosir: ${fmt(belum)}`)}
+      <text x="60" y="60" text-anchor="middle" font-size="20" font-weight="800" fill="var(--ink)">${pSudah}</text>
+      <text x="60" y="74" text-anchor="middle" font-size="9" fill="var(--muted)">% capaian</text>
+    </svg>`;
+
+  const baris = (warna, label, jml, pct) => `
+    <div class="legend-row"><span class="legend-dot" style="background:${warna}"></span><span>${label}</span><b>${fmt(jml)} · ${pct}%</b></div>`;
+  $("#edd-legend").innerHTML = `
+    ${baris("var(--navy)", "Sudah E-Dosir", sudah, pSudah)}
+    ${baris("var(--amber)", "Belum E-Dosir", belum, pBelum)}
+    <hr class="hr-card" style="margin:14px 0 10px">
+    <div class="metric-sub">Total Klaim Unik</div>
+    <div class="metric-val">${fmt(total)}</div>`;
+
+  const pg = pagerPotong(rows, eddPager);
+  $("#edd-count").innerHTML = pagerNote(pg, "kancab", "");
+  $("#edd-pager").innerHTML = pagerHtml(eddPager, pg, "data-edd-hal");
+  $("#edd-progress").innerHTML = pg.hal.map(c => `
+    <div class="prog-item">
+      <div class="prog-head"><span class="t-strong">${esc(c.nama)}</span><b class="ok-txt">${Math.round(c.capaian)}%</b></div>
+      <div class="metric-sub">Sudah: <b>${fmt(c.sudah)}</b> &nbsp; Belum: <b>${fmt(c.belum)}</b> &nbsp; Total: <b>${fmt(c.total)}</b> klaim unik</div>
+      <div class="progress-track"><div class="progress-fill tone-ok" style="width:${c.capaian}%"></div></div>
     </div>`).join("");
 }
 
-const EDOSIR_COLS = [
-  { key:"nama", label:"Kantor Cabang" },
-  { key:"saldoAwal", label:"Saldo Awal" },
-  ...EDOSIR_BULAN_LABEL.map((b, i) => ({ key:"bulan" + i, label:b }))
+const EDK_STATUS = {
+  sudah: { label:"Sudah Terdigitalisasi", pill:"pill-ok" },
+  belum: { label:"Belum Terdigitalisasi", pill:"pill-bad" },
+  lama:  { label:"Belum Mutakhir",        pill:"pill-warn" }
+};
+/* Status ditentukan dari folder E-Dosir (KPA + Kancab) terhadap tahun klaim */
+function edkStatus(k) {
+  const tahunKlaim = +k.tanggal.slice(0, 4);
+  if (k.tahunFolder == null) return { kode:"belum", ket:"Folder E-Dosir belum pernah dibuat" };
+  if (k.tahunFolder < tahunKlaim) return { kode:"lama", ket:`Folder terakhir diperbarui ${k.tahunFolder}, klaim tahun ${tahunKlaim}` };
+  return { kode:"sudah", ket:`Folder sudah diperbarui untuk klaim tahun ${tahunKlaim}` };
+}
+
+const edkOpsiUnik = ambil => [...new Set(DATA_EDOSIR_KLAIM.map(ambil))].sort().map(v => [v, v]);
+const EDK_KRITERIA = [
+  { k:"nama",   label:"Nama Peserta",  ambil: r => r.nama },
+  { k:"kpa",    label:"KPA",           ambil: r => r.kpa },
+  { k:"cabang", label:"Kantor Cabang", ambil: r => r.cabang, opsi: () => edkOpsiUnik(r => r.cabang) },
+  { k:"jenis",  label:"Jenis Klaim",   ambil: r => r.jenis,  opsi: () => EDOSIR_JENIS_KLAIM.map(j => [j, j]) },
+  { k:"tahunKlaim",  label:"Tahun Klaim", ambil: r => r.tanggal.slice(0, 4), opsi: () => edkOpsiUnik(r => r.tanggal.slice(0, 4)) },
+  { k:"tahunUpload", label:"Tahun Upload E-Dosir", ambil: r => r.tahunFolder,
+    opsi: () => edkOpsiUnik(r => r.tahunFolder).filter(([v]) => v != null) },
+  { k:"status", label:"Status", ambil: r => edkStatus(r).kode, opsi: () => Object.entries(EDK_STATUS).map(([v, s]) => [v, s.label]) }
 ];
-function edosirColValue(c, key) {
-  if (key === "nama") return c.nama;
-  if (key === "saldoAwal") return c.saldoAwal;
-  return c.bulan[+key.slice(5)];
-}
+const edkFilter = pasangKriteria("edk", EDK_KRITERIA, () => { edkPager.hal = 1; renderEdosirKlaim(); });
 
-function renderEdosirThead() {
-  $("#edosir-thead").innerHTML = `<th>No</th>` + EDOSIR_COLS.map(col => `
-    <th class="${col.key === "nama" ? "stick-l" : ""}" data-edosir-sort="${col.key}" style="cursor:pointer;white-space:nowrap">
-      ${esc(col.label)} <span style="opacity:.5">${edosirSort.col === col.key ? (edosirSort.dir === 1 ? "▲" : "▼") : "⇅"}</span>
-    </th>`).join("");
-}
+function renderEdosirKlaim() {
+  const rows = DATA_EDOSIR_KLAIM.filter(r => edkFilter.terapan().every(k => {
+    if (!k.v) return true;
+    const d = EDK_KRITERIA.find(x => x.k === k.f), nilai = String(d.ambil(r));
+    return d.opsi ? nilai === k.v : nilai.toLowerCase().includes(k.v.toLowerCase());
+  }));
 
-function renderEdosirTable() {
-  const q = $("#edosir-search").value.trim().toLowerCase();
-  let rows = DATA_EDOSIR_CABANG.filter(c => !q || c.nama.toLowerCase().includes(q));
-  rows = rows.slice().sort((a, b) => {
-    const va = edosirColValue(a, edosirSort.col), vb = edosirColValue(b, edosirSort.col);
-    return typeof va === "string" ? va.localeCompare(vb) * edosirSort.dir : (va - vb) * edosirSort.dir;
-  });
-
-  const pg = pagerPotong(rows, edosirPager);
-  $("#edosir-tbody").innerHTML = pg.hal.length ? pg.hal.map((c, i) => `
+  const pg = pagerPotong(rows, edkPager);
+  $("#edk-tbody").innerHTML = pg.hal.length ? pg.hal.map((k, i) => {
+    const st = edkStatus(k);
+    return `
     <tr>
       <td>${pg.mulai + i + 1}</td>
-      <td class="stick-l t-strong">${esc(c.nama)}</td>
-      <td>${c.saldoAwal.toLocaleString("id-ID")}</td>
-      ${c.bulan.map(v => `<td>${v.toLocaleString("id-ID")}</td>`).join("")}
-    </tr>`).join("") : `<tr><td colspan="${EDOSIR_COLS.length + 1}"><div class="empty"><h4>Tidak ada kantor cabang</h4></div></td></tr>`;
-
-  $("#edosir-tbl-sub").innerHTML = pagerNote(pg, "cabang", "— klik judul kolom untuk mengurutkan.");
-  $("#edosir-pager").innerHTML   = pagerHtml(edosirPager, pg, "data-edosir-hal");
-
-  const saldoTotal = DATA_EDOSIR_CABANG.reduce((s, c) => s + c.saldoAwal, 0);
-  const bulanTotal = EDOSIR_BULAN_LABEL.map((_, i) => DATA_EDOSIR_CABANG.reduce((s, c) => s + c.bulan[i], 0));
-  $("#edosir-tfoot").innerHTML = `
-    <td></td>
-    <td class="stick-l t-strong">Total</td>
-    <td class="t-strong">${saldoTotal.toLocaleString("id-ID")}</td>
-    ${bulanTotal.map(v => `<td class="t-strong">${v.toLocaleString("id-ID")}</td>`).join("")}`;
+      <td class="t-strong">${esc(k.kpa)}</td>
+      <td class="t-name">${esc(k.nama)}</td>
+      <td>${esc(k.cabang)}</td>
+      <td>${esc(k.jenis)}</td>
+      <td style="white-space:nowrap">${esc(fmtTglShortId(k.tanggal))}</td>
+      <td>${k.tahunFolder == null ? "—" : k.tahunFolder}</td>
+      <td>${esc(st.ket)}</td>
+      <td><span class="pill ${EDK_STATUS[st.kode].pill}" style="white-space:nowrap">${EDK_STATUS[st.kode].label}</span></td>
+    </tr>`;
+  }).join("") : `<tr><td colspan="9"><div class="empty"><h4>Tidak ada klaim</h4><p>Ubah kata kunci atau filter.</p></div></td></tr>`;
+  $("#edk-count").innerHTML = pagerNote(pg, "klaim", "");
+  $("#edk-pager").innerHTML = pagerHtml(edkPager, pg, "data-edk-hal");
 }
 
-function renderEdosir() {
-  const agg   = edosirAggregates();
-  const tahun = $("#edosir-tahun").value;
-
-  $("#edosir-jml-cabang").textContent   = `${DATA_EDOSIR_CABANG.length} kantor cabang`;
-  $("#edosir-jml-cabang-2").textContent = DATA_EDOSIR_CABANG.length;
-  $("#edosir-m-tahun-1").textContent    = tahun;
-  $("#edosir-m-tahun-2").textContent    = tahun;
-  $("#edosir-chart-tahun").textContent  = tahun;
-
-  $("#edosir-m-saldo").textContent   = agg.saldoAwal.toLocaleString("id-ID");
-  $("#edosir-m-masuk").textContent   = agg.masuk.toLocaleString("id-ID");
-  $("#edosir-m-total").textContent   = agg.total.toLocaleString("id-ID");
-  $("#edosir-m-real").textContent    = agg.dataReal.toLocaleString("id-ID");
-  $("#edosir-m-capaian").textContent = agg.capaian.toFixed(2).replace(".", ",") + "%";
-  $("#edosir-m-capaian-bar").style.cssText = `width:${Math.min(100, agg.capaian)}%;background:var(--green)`;
-
-  renderBarChartVertical("edosir-chart-bulan", EDOSIR_BULAN_LABEL, agg.bulanTotal);
-  renderBarChartHorizontal("edosir-chart-top10", agg.top10.map(c => c.nama), agg.top10.map(edosirTotal));
-  renderEdosirKomposisi(agg);
-  renderEdosirTerendah(agg);
-
-  renderEdosirThead();
-  renderEdosirTable();
-}
-
-$("#edosir-tahun").onchange = () => {
-  if ($("#edosir-tahun").value !== "2026") {
-    toast(`Data untuk tahun ${$("#edosir-tahun").value} belum tersedia.`, "bad");
-    $("#edosir-tahun").value = "2026";
-    return;
-  }
-  renderEdosir();
-};
-$("#edosir-export").onclick = () => toast("Rekapitulasi E-Dosir diekspor ke Excel.");
-$("#edosir-search").oninput = () => { edosirPager.hal = 1; renderEdosirTable(); };
+$("#edk-export").onclick = () => toast("Detail klaim E-Dosir diekspor ke Excel.");
 document.addEventListener("click", e => {
-  const th = e.target.closest("[data-edosir-sort]");
-  if (th) {
-    const col = th.dataset.edosirSort;
-    if (edosirSort.col === col) edosirSort.dir *= -1;
-    else { edosirSort.col = col; edosirSort.dir = 1; }
-    renderEdosirThead();
-    renderEdosirTable();
-    return;
+  const hal = e.target.closest("[data-edk-hal]");
+  if (hal) { edkPager.hal = +hal.dataset.edkHal; renderEdosirKlaim(); }
+  const halKancab = e.target.closest("[data-edd-hal]");
+  if (halKancab) { eddPager.hal = +halKancab.dataset.eddHal; renderEdosirDashboard(); }
+});
+
+/* ---- E-Dosir: Upload & Proses ---- */
+let eduBerkas = {};     /* berkas terpilih per baris EDOSIR_FORMAT_BERKAS (hanya di memori) */
+let eduPeserta = null;  /* KPA terpilih */
+let eduKpaBerkas = "";  /* KPA pemilik berkas yang sedang dipilih */
+
+function eduRenderDaftar() {
+  const ukuran = b => b < 1048576 ? `${Math.max(1, Math.round(b / 1024))} KB` : `${(b / 1048576).toFixed(1).replace(".", ",")} MB`;
+  $("#edu-jumlah").textContent = `${Object.keys(eduBerkas).length} dari ${EDOSIR_FORMAT_BERKAS.length} dokumen dipilih.`;
+  $("#edu-daftar").innerHTML = EDOSIR_FORMAT_BERKAS.map(([jenis], i) => {
+    const f = eduBerkas[i];
+    return `
+    <tr>
+      <td>${i + 1}</td>
+      <td>${esc(jenis)}</td>
+      <td>
+        <div class="doc-actions">
+          <label class="btn btn-ghost btn-sm">⤒ ${f ? "Ganti" : "Pilih Berkas"}<input type="file" accept=".pdf" data-edu-file="${i}" hidden></label>
+          ${f ? `<span class="doc-label">${esc(f.name)}</span><span class="hint" style="white-space:nowrap">${ukuran(f.size)}</span><button class="btn btn-danger btn-sm" data-edu-hapus="${i}">Hapus</button>` : ""}
+        </div>
+      </td>
+    </tr>`;
+  }).join("");
+}
+
+function eduReset() {
+  eduBerkas = {}; eduPeserta = null; eduKpaBerkas = "";
+  $("#edu-kpa").value = "";
+  $("#edu-kpa-info").textContent = "";
+  $("#edu-kpa-list").classList.remove("open");
+  $("#edu-dokumen").hidden = true;
+  eduRenderDaftar();
+}
+
+/* KPA yang bisa dipilih: peserta pada data klaim E-Dosir + peserta pada List Peserta */
+function eduKandidatKpa() {
+  const ada = new Set(DATA_EDOSIR_KLAIM.map(k => k.kpa));
+  return DATA_EDOSIR_KLAIM.concat(DATA_PESERTA_KELOLA.filter(p => !ada.has(p.ktpa)).map(p => ({ kpa: p.ktpa, nama: p.nama, cabang: "List Peserta" })));
+}
+
+$("#edu-daftar").onchange = e => {
+  const inp = e.target.closest("[data-edu-file]");
+  if (!inp || !inp.files.length) return;
+  eduBerkas[inp.dataset.eduFile] = inp.files[0];
+  eduRenderDaftar();
+};
+$("#edu-daftar").onclick = e => {
+  const x = e.target.closest("[data-edu-hapus]");
+  if (!x) return;
+  delete eduBerkas[x.dataset.eduHapus];
+  eduRenderDaftar();
+};
+$("#edu-kpa").oninput = () => {
+  eduPeserta = null;
+  $("#edu-kpa-info").textContent = "";
+  $("#edu-dokumen").hidden = true;   /* KPA berubah: cari ulang */
+  const q = $("#edu-kpa").value.trim().toLowerCase();
+  const cocok = q ? eduKandidatKpa().filter(k => `${k.kpa} ${k.nama}`.toLowerCase().includes(q)).slice(0, 8) : [];
+  $("#edu-kpa-list").innerHTML = cocok.length
+    ? cocok.map(k => `<div class="autocomplete-item" data-edu-kpa="${esc(k.kpa)}">${esc(k.kpa)}<small>${esc(k.nama)} · ${esc(k.cabang)}</small></div>`).join("")
+    : `<div class="autocomplete-item">KPA tidak ditemukan</div>`;
+  $("#edu-kpa-list").classList.toggle("open", !!q);
+};
+document.addEventListener("click", e => {
+  const item = e.target.closest("[data-edu-kpa]");
+  if (item) {
+    eduPeserta = eduKandidatKpa().find(k => k.kpa === item.dataset.eduKpa);
+    $("#edu-kpa").value = eduPeserta.kpa;
+    $("#edu-kpa-info").textContent = `${eduPeserta.nama} · ${eduPeserta.cabang}`;
   }
-  const edosirHal = e.target.closest("[data-edosir-hal]");
-  if (edosirHal) { edosirPager.hal = +edosirHal.dataset.edosirHal; renderEdosirTable(); }
+  if (item || !e.target.closest("#edu-kpa-field")) $("#edu-kpa-list").classList.remove("open");
+});
+/* Daftar dokumen baru tampil setelah nomor KPA dicari */
+$("#edu-cari").onclick = () => {
+  const q = $("#edu-kpa").value.trim().toLowerCase();
+  if (!q) return toast("Isi nomor KPA terlebih dahulu.", "bad");
+  const k = eduPeserta || eduKandidatKpa().find(x => x.kpa.toLowerCase() === q);
+  if (!k) return toast("Nomor KPA tidak ditemukan.", "bad");
+  eduPeserta = k;
+  $("#edu-kpa").value = k.kpa;
+  $("#edu-kpa-info").textContent = `${k.nama} · ${k.cabang}`;
+  $("#edu-kpa-list").classList.remove("open");
+  /* ganti KPA: berkas milik KPA sebelumnya tidak boleh ikut terbawa */
+  if (eduKpaBerkas && eduKpaBerkas !== k.kpa) { eduBerkas = {}; eduRenderDaftar(); }
+  eduKpaBerkas = k.kpa;
+  $("#edu-dokumen").hidden = false;
+};
+$("#edu-kpa").onkeydown = e => { if (e.key === "Enter") $("#edu-cari").click(); };
+$("#edu-batal").onclick = eduReset;
+/* isian tidak dikosongkan di sini, supaya berkas yang salah cukup diganti satu per satu */
+$("#edu-proses").onclick = () => {
+  if (!eduPeserta) return toast("Cari lalu pilih KPA terlebih dahulu.", "bad");
+  const pilihan = EDOSIR_FORMAT_BERKAS.map(([, kode], i) => [kode, eduBerkas[i]]).filter(([, f]) => f);
+  if (!pilihan.length) return toast("Pilih minimal satu berkas yang akan diunggah.", "bad");
+  eduHasil = pilihan.map(([kode, f]) => eduValidasi(f, kode, eduPeserta));
+  eduPager.hal = 1;
+  eduRenderValidasi();
+  eduBukaTab("validasi");
+  const gagal = eduHasil.filter(h => !h.sesuai).length;
+  toast(gagal ? `${eduHasil.length} berkas diunggah, ${gagal} terkena validasi.` : `${eduHasil.length} berkas diunggah, semua sesuai format.`, gagal ? "bad" : "ok");
+};
+
+/* Tab Upload / Validasi */
+function eduBukaTab(tab) {
+  $$("[data-edu-tab]").forEach(b => b.classList.toggle("active", b.dataset.eduTab === tab));
+  $("#edu-pane-upload").hidden   = tab !== "upload";
+  $("#edu-pane-validasi").hidden = tab !== "validasi";
+}
+$$("[data-edu-tab]").forEach(b => { b.onclick = () => eduBukaTab(b.dataset.eduTab); });
+
+/* ---- Validasi nama berkas ---- */
+let eduHasil = [];   /* hasil unggahan terakhir */
+let eduPager = { hal: 1, per: 10 };
+
+/* Nama harus sama persis dengan Kode Dokumen barisnya (huruf besar/kecil diabaikan) */
+function eduValidasi(f, kode, peserta) {
+  const nama = f.name.toUpperCase();
+  const sesuai = nama === kode;
+  const ket = sesuai ? "Nama berkas sesuai format"
+            : !nama.endsWith(".PDF") ? "Berkas harus berformat PDF"
+            : `Nama berkas harus ${kode}`;
+  return { nama: f.name, kpa: peserta.kpa, ket, sesuai };
+}
+
+function eduRenderValidasi() {
+  const gagal = eduHasil.filter(h => !h.sesuai).length;
+  $("#edu-m-total").textContent = eduHasil.length;
+  $("#edu-m-ok").textContent    = eduHasil.length - gagal;
+  $("#edu-m-bad").textContent   = gagal;
+  $("#edu-export").disabled     = !gagal;
+  /* Submit hanya aktif bila ada berkas dan seluruhnya lolos validasi */
+  $("#edu-submit").disabled     = !eduHasil.length || gagal > 0;
+  $("#edu-submit-hint").textContent = !eduHasil.length ? ""
+    : gagal ? `Submit nonaktif: ${gagal} berkas terkena validasi. Perbaiki nama berkas lalu unggah ulang.`
+    : "Semua berkas sesuai format. Klik Submit untuk menyimpan ke E-Dosir.";
+  $("#edu-val-sub").textContent = eduHasil.length ? "Hasil pemeriksaan nama berkas dari unggahan terakhir." : "Hasil muncul setelah berkas diunggah.";
+
+  const pg = pagerPotong(eduHasil, eduPager);
+  $("#edu-val-tbody").innerHTML = pg.hal.length ? pg.hal.map((h, i) => `
+    <tr>
+      <td>${pg.mulai + i + 1}</td>
+      <td class="t-strong">${esc(h.nama)}</td>
+      <td>${esc(h.kpa)}</td>
+      <td>${esc(h.ket)}</td>
+      <td><span class="pill ${h.sesuai ? "pill-ok" : "pill-bad"}" style="white-space:nowrap">${h.sesuai ? "Sesuai" : "Tidak Sesuai"}</span></td>
+    </tr>`).join("") : `<tr><td colspan="5"><div class="empty"><h4>Belum ada berkas</h4><p>Unggah berkas pada tab Upload.</p></div></td></tr>`;
+  $("#edu-val-count").innerHTML = eduHasil.length ? pagerNote(pg, "berkas", "") : "";
+  $("#edu-val-pager").innerHTML = eduHasil.length ? pagerHtml(eduPager, pg, "data-edu-hal") : "";
+}
+
+/* Submit: simpan folder KPA & berkas ke E-Dosir, tampil di tab E-Dosir pada List Peserta */
+$("#edu-submit").onclick = () => {
+  if (!eduHasil.length || eduHasil.some(h => !h.sesuai)) return;
+  const perKpa = {};
+  eduHasil.forEach(h => { (perKpa[h.kpa || "—"] = perKpa[h.kpa || "—"] || []).push(h.nama); });
+  const tahun = new Date().getFullYear();
+  let masukPeserta = 0;
+  Object.entries(perKpa).forEach(([kpa, nama]) => {
+    const p = DATA_PESERTA_KELOLA.find(x => x.ktpa.toUpperCase() === kpa.toUpperCase());
+    if (p) {
+      /* beberapa jenis dokumen berbagi satu nama berkas: simpan satu kali saja */
+      const unik = nama.filter((n, i) => nama.findIndex(m => m.toUpperCase() === n.toUpperCase()) === i);
+      p.edosir = (p.edosir || []).filter(n => !unik.some(b => b.toUpperCase() === n.toUpperCase())).concat(unik);
+      masukPeserta++;
+    }
+    /* klaim milik KPA ini otomatis dianggap terdigitalisasi pada tahun unggah */
+    DATA_EDOSIR_KLAIM.filter(k => k.kpa.toUpperCase() === kpa.toUpperCase()).forEach(k => { k.tahunFolder = tahun; });
+  });
+  const jmlBerkas = eduHasil.length, jmlKpa = Object.keys(perKpa).length;
+  eduHasil = [];
+  eduPager.hal = 1;
+  eduReset();
+  eduRenderValidasi();
+  renderEdosirKlaim();
+  eduBukaTab("upload");
+  toast(`${jmlBerkas} berkas dari ${jmlKpa} folder KPA disimpan ke E-Dosir${masukPeserta ? ` (${masukPeserta} peserta pada List Peserta)` : ""}.`, "ok");
+};
+
+/* CSV ber-BOM dengan pemisah ";" supaya langsung terbuka rapi di Excel */
+$("#edu-export").onclick = () => {
+  /* awalan = + - @ diberi kutip agar tidak dibaca Excel sebagai rumus */
+  const sel = v => `"${String(v).replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`;
+  const baris = [["No", "Nama Berkas", "KPA", "Keterangan"]]
+    .concat(eduHasil.filter(h => !h.sesuai).map((h, i) => [i + 1, h.nama, h.kpa, h.ket]));
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["﻿" + baris.map(r => r.map(sel).join(";")).join("\r\n")], { type: "text/csv;charset=utf-8" }));
+  a.download = "berkas-terkena-validasi.csv";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast("Daftar berkas yang terkena validasi diunduh.", "ok");
+};
+$("#edu-format").onclick = () => {
+  $("#modal-title").textContent = "Format Penamaan Berkas";
+  $("#modal-sub").textContent = "Nama berkas harus sama dengan Kode Dokumen.";
+  $("#modal-body").innerHTML = `
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>No</th><th>Jenis Dokumen</th><th>Kode Dokumen</th></tr></thead>
+      <tbody>${EDOSIR_FORMAT_BERKAS.map(([j, k], i) => `<tr><td>${i + 1}</td><td>${esc(j)}</td><td class="t-strong">${esc(k)}</td></tr>`).join("")}</tbody>
+    </table></div>`;
+  openModal();
+};
+document.addEventListener("click", e => {
+  const hal = e.target.closest("[data-edu-hal]");
+  if (hal) { eduPager.hal = +hal.dataset.eduHal; eduRenderValidasi(); }
 });
 
 /* ====================================================================== SPTB */
@@ -8985,7 +9229,11 @@ renderPeroranganRiwayat();
 renderNominatif();
 nominatifTerapkanHakCetak();
 renderPremiList();
-renderEdosir();
+renderKpaCabang();
+renderEdosirDashboard();
+renderEdosirKlaim();
+eduRenderDaftar();
+eduRenderValidasi();
 isiPilihanSptb();
 renderSptb();
 isiPilihanGolAlihStatus();

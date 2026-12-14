@@ -2405,47 +2405,165 @@ const DATA_HOME_PENGUMUMAN = [
 ];
 
 /* ---------------------------------------------------------------------------
-   18. DASHBOARD E-DOSIR — Manajemen Dokumen Peserta (E-Dosir)
-   bulan: [Jan..Des] jumlah dokumen masuk per bulan, tahun berjalan.
-   real: pembanding data real di cabang (hanya diisi utk 5 cabang dengan
-   capaian terendah — dipakai panel "5 Capaian Terendah"; cabang lain null
-   karena rincian real per-cabang tidak ditampilkan di tabel manapun).
+   18. E-DOSIR — KPA Kantor Cabang
+   unik  : jumlah folder KPA unik per kantor cabang
+   ganda : baris kelebihan karena KPA yang sama (Total Baris = unik + ganda)
+   Rincian per tahun upload dihitung di app.js dari porsi EDOSIR_PORSI_TAHUN.
    --------------------------------------------------------------------------- */
-const EDOSIR_DATA_REAL_NASIONAL = 441442;
-const DATA_EDOSIR_CABANG = [
-  { nama:"AMBON",         saldoAwal:3945,  bulan:[138,11,51,135,35,50,68,52,0,0,0,0] },
-  { nama:"BALIKPAPAN",    saldoAwal:21352, bulan:[27,17,2,218,268,83,308,1045,0,0,0,0] },
-  { nama:"BANDA ACEH",    saldoAwal:4870,  bulan:[22,6,6,58,45,103,1354,871,0,0,0,0] },
-  { nama:"BANDUNG",       saldoAwal:77320, bulan:[524,721,551,442,945,2095,4250,620,0,0,0,0] },
-  { nama:"BANJARMASIN",   saldoAwal:7395,  bulan:[4,35,32,35,114,3,372,68,0,0,0,0] },
-  { nama:"BATAM",         saldoAwal:2088,  bulan:[42,0,0,69,3,147,352,76,0,0,0,0], real:2572 },
-  { nama:"BENGKULU",      saldoAwal:1317,  bulan:[4,6,21,27,49,60,548,57,0,0,0,0] },
-  { nama:"CIREBON",       saldoAwal:6516,  bulan:[5,61,183,213,141,132,165,82,0,0,0,0] },
-  { nama:"DENPASAR",      saldoAwal:13013, bulan:[234,171,125,174,199,194,282,195,0,0,0,0] },
-  { nama:"JAKARTA",       saldoAwal:74573, bulan:[1285,1084,1455,3095,1858,2276,2192,845,0,0,0,0] },
-  { nama:"JAYAPURA",      saldoAwal:6459,  bulan:[64,132,5,32,109,41,343,162,0,0,0,0] },
-  { nama:"KENDARI",       saldoAwal:422,   bulan:[195,80,4,4,204,141,2097,676,0,0,0,0] },
-  { nama:"KUPANG",        saldoAwal:3188,  bulan:[49,70,43,99,71,136,161,151,0,0,0,0] },
-  { nama:"LAMPUNG",       saldoAwal:6467,  bulan:[89,64,42,1,1,82,76,25,0,0,0,0], real:6575 },
-  { nama:"LHOKSEUMAWE",   saldoAwal:1534,  bulan:[0,0,0,0,1,749,190,1617,0,0,0,0] },
-  { nama:"MADIUN",        saldoAwal:19412, bulan:[1127,940,206,1299,279,540,848,298,0,0,0,0] },
-  { nama:"MAKASSAR",      saldoAwal:24755, bulan:[80,347,23,115,218,339,992,586,0,0,0,0] },
-  { nama:"MALANG",        saldoAwal:25316, bulan:[182,150,260,242,557,1075,1950,1086,0,0,0,0] },
-  { nama:"MANADO",        saldoAwal:3915,  bulan:[144,133,77,238,162,399,296,130,0,0,0,0] },
-  { nama:"MATARAM",       saldoAwal:2101,  bulan:[9,72,34,71,38,47,64,247,0,0,0,0] },
-  { nama:"MEDAN",         saldoAwal:18070, bulan:[19,18,17,26,241,2828,3076,1612,0,0,0,0] },
-  { nama:"PADANG",        saldoAwal:7413,  bulan:[203,203,334,202,129,200,252,96,0,0,0,0] },
-  { nama:"PALANGKARAYA",  saldoAwal:2302,  bulan:[38,50,31,43,80,48,325,44,0,0,0,0] },
-  { nama:"PALEMBANG",     saldoAwal:20535, bulan:[174,150,101,137,184,466,313,948,0,0,0,0], real:21929 },
-  { nama:"PALU",          saldoAwal:3424,  bulan:[99,36,1,9,22,32,351,773,0,0,0,0] },
-  { nama:"PEKANBARU",     saldoAwal:5551,  bulan:[6,824,417,19,15,19,641,677,0,0,0,0] },
-  { nama:"PONTIANAK",     saldoAwal:8593,  bulan:[86,66,72,119,108,241,304,46,0,0,0,0], real:9058 },
-  { nama:"SEMARANG",      saldoAwal:44126, bulan:[1015,426,209,467,577,653,1258,567,0,0,0,0] },
-  { nama:"SERANG",        saldoAwal:3946,  bulan:[80,75,78,245,250,304,476,193,0,0,0,0] },
-  { nama:"SORONG",        saldoAwal:1364,  bulan:[36,5,9,13,18,42,88,63,0,0,0,0] },
-  { nama:"SURABAYA",      saldoAwal:50314, bulan:[93,995,45,908,340,1861,2245,1631,0,0,0,0] },
-  { nama:"TERNATE",       saldoAwal:1761,  bulan:[3,1,0,4,1,285,221,58,0,0,0,0], real:2208 },
-  { nama:"YOGYAKARTA",    saldoAwal:14782, bulan:[457,746,265,82,864,2224,2104,968,0,0,0,0] }
+const EDOSIR_PORSI_TAHUN = { 2026:8, 2025:22, 2024:18, 2023:16, 2022:14, 2021:12, 2020:10 };  /* persen */
+const DATA_EDOSIR_FOLDER = [
+  { nama:"BANDUNG",      unik:84119, ganda:1172 },
+  { nama:"JAKARTA",      unik:83396, ganda:323 },
+  { nama:"SURABAYA",     unik:55480, ganda:11 },
+  { nama:"SEMARANG",     unik:47716, ganda:89 },
+  { nama:"MALANG",       unik:29283, ganda:98 },
+  { nama:"MAKASSAR",     unik:25312, ganda:424 },
+  { nama:"MEDAN",        unik:23885, ganda:400 },
+  { nama:"MADIUN",       unik:23001, ganda:385 },
+  { nama:"BALIKPAPAN",   unik:21500, ganda:360 },
+  { nama:"PALEMBANG",    unik:21212, ganda:355 },
+  { nama:"YOGYAKARTA",   unik:20736, ganda:347 },
+  { nama:"DENPASAR",     unik:13448, ganda:225 },
+  { nama:"PONTIANAK",    unik:8883,  ganda:149 },
+  { nama:"PADANG",       unik:8327,  ganda:140 },
+  { nama:"PEKANBARU",    unik:7532,  ganda:126 },
+  { nama:"BANJARMASIN",  unik:7429,  ganda:125 },
+  { nama:"CIREBON",      unik:6913,  ganda:116 },
+  { nama:"JAYAPURA",     unik:6774,  ganda:114 },
+  { nama:"BANDA ACEH",   unik:6762,  ganda:113 },
+  { nama:"LAMPUNG",      unik:6312,  ganda:105 },
+  { nama:"SERANG",       unik:5206,  ganda:87 },
+  { nama:"MANADO",       unik:5064,  ganda:84 },
+  { nama:"PALU",         unik:4376,  ganda:73 },
+  { nama:"AMBON",        unik:4134,  ganda:69 },
+  { nama:"LHOKSEUMAWE",  unik:3771,  ganda:63 },
+  { nama:"KUPANG",       unik:3658,  ganda:61 },
+  { nama:"KENDARI",      unik:3524,  ganda:58 },
+  { nama:"PALANGKARAYA", unik:2729,  ganda:45 },
+  { nama:"BATAM",        unik:2560,  ganda:42 },
+  { nama:"MATARAM",      unik:2473,  ganda:41 },
+  { nama:"TERNATE",      unik:2151,  ganda:35 },
+  { nama:"BENGKULU",     unik:1925,  ganda:32 },
+  { nama:"SORONG",       unik:1510,  ganda:25 }
+];
+
+/* ---------------------------------------------------------------------------
+   18b. E-DOSIR — Dashboard & Detail Klaim
+   DATA_EDOSIR_KLAIM_CABANG: jumlah klaim unik per kantor cabang yang sudah /
+   belum di-E-Dosirkan; semua angka di Dashboard dihitung dari sini.
+   DATA_EDOSIR_KLAIM: contoh klaim untuk layar Detail Klaim (2 per cabang,
+   dibangkitkan deterministik — bukan seluruh klaim di Dashboard).
+   tahunFolder: tahun folder E-Dosir untuk KPA + Kancab tsb dibuat/diperbarui,
+   null bila foldernya belum ada. Status & Keterangan tidak disimpan, melainkan
+   dihitung di app.js (edkStatus) dari tahunFolder terhadap tahun klaim.
+   --------------------------------------------------------------------------- */
+const DATA_EDOSIR_KLAIM_CABANG = [
+  { nama:"JAKARTA",      sudah:12000, belum:87 },
+  { nama:"SERANG",       sudah:632,   belum:6 },
+  { nama:"MALANG",       sudah:2896,  belum:62 },
+  { nama:"DENPASAR",     sudah:1761,  belum:41 },
+  { nama:"BANDUNG",      sudah:6614,  belum:181 },
+  { nama:"KENDARI",      sudah:462,   belum:14 },
+  { nama:"SEMARANG",     sudah:5014,  belum:291 },
+  { nama:"SURABAYA",     sudah:6043,  belum:396 },
+  { nama:"YOGYAKARTA",   sudah:2767,  belum:203 },
+  { nama:"MADIUN",       sudah:2373,  belum:192 },
+  { nama:"MAKASSAR",     sudah:2242,  belum:235 },
+  { nama:"MEDAN",        sudah:2125,  belum:257 },
+  { nama:"PALEMBANG",    sudah:1737,  belum:239 },
+  { nama:"BALIKPAPAN",   sudah:1537,  belum:238 },
+  { nama:"CIREBON",      sudah:995,   belum:154 },
+  { nama:"PADANG",       sudah:894,   belum:154 },
+  { nama:"LAMPUNG",      sudah:840,   belum:160 },
+  { nama:"PONTIANAK",    sudah:787,   belum:164 },
+  { nama:"PEKANBARU",    sudah:735,   belum:166 },
+  { nama:"BANJARMASIN",  sudah:683,   belum:167 },
+  { nama:"MANADO",       sudah:590,   belum:156 },
+  { nama:"JAYAPURA",     sudah:625,   belum:177 },
+  { nama:"BANDA ACEH",   sudah:576,   belum:175 },
+  { nama:"AMBON",        sudah:488,   belum:159 },
+  { nama:"MATARAM",      sudah:441,   belum:153 },
+  { nama:"KUPANG",       sudah:436,   belum:161 },
+  { nama:"PALU",         sudah:391,   belum:153 },
+  { nama:"PALANGKARAYA", sudah:324,   belum:134 },
+  { nama:"BATAM",        sudah:343,   belum:150 },
+  { nama:"LHOKSEUMAWE",  sudah:297,   belum:145 },
+  { nama:"BENGKULU",     sudah:241,   belum:124 },
+  { nama:"TERNATE",      sudah:213,   belum:121 },
+  { nama:"SORONG",       sudah:196,   belum:117 }
+];
+const EDOSIR_JENIS_KLAIM = [
+  "TA", "Pensiun Pertama", "NTTA", "NTIP", "BPA", "BPI/S",
+  "Santunan Risiko Kematian", "Santunan Kematian Sekaligus (SKS)", "Beasiswa JKM", "Biaya Pemakaman",
+  "UDW", "Santunan Tewas", "Beasiswa JKK", "Santunan Gugur",
+  "Santunan Cacat Dinas Biasa", "Santunan Cacat Dinas Khusus",
+  "BPPP", "Jaminan Perawatan", "Klaim Perawatan", "Reimburse Perawatan"
+];
+const DATA_EDOSIR_KLAIM = (() => {
+  const depan    = ["Agus","Budi","Dewi","Eko","Fitri","Hendra","Indra","Joko","Lestari","Made","Nur","Rina","Slamet","Wahyu","Yusuf"];
+  const belakang = ["Santoso","Prasetyo","Wibowo","Saputra","Hidayat","Siregar","Kusuma","Lubis","Anggraini","Setiawan","Nugroho"];
+  return Array.from({ length: DATA_EDOSIR_KLAIM_CABANG.length * 2 }, (_, i) => {
+    const bulan = 1 + (i * 5) % 11, tgl = 1 + (i * 7) % 28;
+    const tahun = 2026 - (i % 7 === 3 ? 2 : i % 5 === 2 ? 1 : 0);
+    /* pola: sebagian besar mutakhir, sebagian tanpa folder / folder lama */
+    const tahunFolder = i % 6 === 4 ? null
+                      : i % 6 === 1 ? tahun - 1 - (i % 2 === 1 && i % 4 === 3 ? 1 : 0)
+                      : Math.min(2026, tahun + (i % 8 === 0 ? 1 : 0));
+    return {
+      kpa:     ["CD","CE","CY","CC","AD","BP"][i % 6] + String(300125 + i * 1373),
+      nama:    depan[(i * 4) % depan.length] + " " + belakang[(i * 3) % belakang.length],
+      jenis:   EDOSIR_JENIS_KLAIM[i % EDOSIR_JENIS_KLAIM.length],
+      cabang:  DATA_EDOSIR_KLAIM_CABANG[i % DATA_EDOSIR_KLAIM_CABANG.length].nama,
+      tanggal: `${tahun}-${String(bulan).padStart(2, "0")}-${String(tgl).padStart(2, "0")}`,
+      tahunFolder
+    };
+  });
+})();
+
+/* ---------------------------------------------------------------------------
+   18c. E-DOSIR — Format penamaan berkas (validasi Upload & Proses)
+   [Jenis Dokumen, Kode Dokumen]. Satu kode boleh dipakai beberapa jenis.
+   "Dokumen Lainnya" sengaja tidak dimasukkan.
+   --------------------------------------------------------------------------- */
+const EDOSIR_FORMAT_BERKAS = [
+  ["Surat Permohonan Pembayaran", "PENGAJUAN.PDF"],
+  ["Skep Pengangkatan Pertama/Capeg Negeri Sipil", "SK_ANGKAT.PDF"],
+  ["Kartu Peserta ASABRI", "KPA.PDF"],
+  ["Kartu Tanda Anggota", "KTA.PDF"],
+  ["Skep Pensiun", "SK_BERHENTI.PDF"],
+  ["Skep Berhenti Karena Meninggal Dunia", "SK_BERHENTI.PDF"],
+  ["Skep Berhenti Karena Pemberhentian", "SK_BERHENTI.PDF"],
+  ["Bintang Jasa Nararya", "BINTANG_JASA.PDF"],
+  ["Kartu Tanda Penduduk/Surat Izin Mengemudi/Passport", "IDENTITAS_DIRI.PDF"],
+  ["Kartu Keluarga", "KARTU_KELUARGA.PDF"],
+  ["Surat Tanggungan Keluarga", "KARTU_KELUARGA.PDF"],
+  ["Daftar Keluarga", "KARTU_KELUARGA.PDF"],
+  ["Surat Nikah", "SURAT_NIKAH.PDF"],
+  ["Kartu Penunjukan Istri dari Kesatuan", "KPI.PDF"],
+  ["Surat Persetujuan Penunjukan Istri", "SPPI.PDF"],
+  ["Daftar Riwayat Hidup Singkat", "RHS.PDF"],
+  ["Buku Tabungan", "BUKU_TABUNGAN.PDF"],
+  ["Akte Kelahiran/Surat Kenal Lahir", "AKTE_LAHIR.PDF"],
+  ["Ijazah Sekolah Umum/Pendidikan Militer", "IJAZAH.PDF"],
+  ["Struk Gaji/Carik Gaji Terakhir", "STRUK_GAJI.PDF"],
+  ["Surat Pengantar dari Kesatuan", "PENGANTAR.PDF"],
+  ["Skep Gugur/Tewas", "SK_GUGUR_TEWAS.PDF"],
+  ["Skep Cacat", "SK_CACAT.PDF"],
+  ["Surat Keterangan Pemberhentian Pembayaran", "SKPP.PDF"],
+  ["Surat Keterangan Ahli Waris/Kuasa Ahli Waris", "AHLI_WARIS.PDF"],
+  ["Surat Keterangan Kematian/Akta Kematian", "SKET_KEMATIAN.PDF"],
+  ["Surat Keterangan Kehilangan dari Kepolisian", "SKET_HILANG.PDF"],
+  ["Pas Photo", "PHOTO.PDF"],
+  ["Surat Keterangan Kuliah", "SKET_SEKOLAH.PDF"],
+  ["Surat Keterangan Perwalian dari Pengadilan", "SKET_WALI.PDF"],
+  ["Surat Keterangan Janda/Duda", "SKET_JANDA_DUDA.PDF"],
+  ["Akta Cerai", "AKTA_CERAI.PDF"],
+  ["Surat Keterangan Belum Menikah & Belum Bekerja", "SKET_NIKAH_KERJA.PDF"],
+  ["Nomor Pokok Wajib Pajak", "NPWP.PDF"],
+  ["KU-107", "KU_107.PDF"],
+  ["Surat Pembatalan BUM KPR", "BATAL_BUM.PDF"],
+  ["Surat Pemberitahuan", "SP.PDF"],
+  ["Surat Pernyataan Pembayaran Pensiun melalui Rekening (SP3R) dan Kuasa Pengelolaan Rekening Pembayaran Pensiun", "SP3R.PDF"]
 ];
 
 /* ---------------------------------------------------------------------------
