@@ -4263,16 +4263,12 @@ function renderEdosirDashboard() {
 }
 
 const EDK_STATUS = {
-  sudah: { label:"Sudah Terdigitalisasi", pill:"pill-ok" },
-  belum: { label:"Belum Terdigitalisasi", pill:"pill-bad" },
-  lama:  { label:"Belum Mutakhir",        pill:"pill-warn" }
+  sudah: { label:"Sudah", pill:"pill-ok" },
+  belum: { label:"Belum", pill:"pill-bad" }
 };
-/* Status ditentukan dari folder E-Dosir (KPA + Kancab) terhadap tahun klaim */
+/* Sudah bila folder E-Dosir (KPA + Kancab) sudah ada dan diperbarui untuk tahun klaim; selain itu Belum */
 function edkStatus(k) {
-  const tahunKlaim = +k.tanggal.slice(0, 4);
-  if (k.tahunFolder == null) return { kode:"belum", ket:"Folder E-Dosir belum pernah dibuat" };
-  if (k.tahunFolder < tahunKlaim) return { kode:"lama", ket:`Folder terakhir diperbarui ${k.tahunFolder}, klaim tahun ${tahunKlaim}` };
-  return { kode:"sudah", ket:`Folder sudah diperbarui untuk klaim tahun ${tahunKlaim}` };
+  return { kode: k.tahunFolder != null && k.tahunFolder >= +k.tanggal.slice(0, 4) ? "sudah" : "belum" };
 }
 
 const edkOpsiUnik = ambil => [...new Set(DATA_EDOSIR_KLAIM.map(ambil))].sort().map(v => [v, v]);
@@ -4282,8 +4278,7 @@ const EDK_KRITERIA = [
   { k:"cabang", label:"Kantor Cabang", ambil: r => r.cabang, opsi: () => edkOpsiUnik(r => r.cabang) },
   { k:"jenis",  label:"Jenis Klaim",   ambil: r => r.jenis,  opsi: () => EDOSIR_JENIS_KLAIM.map(j => [j, j]) },
   { k:"tahunKlaim",  label:"Tahun Klaim", ambil: r => r.tanggal.slice(0, 4), opsi: () => edkOpsiUnik(r => r.tanggal.slice(0, 4)) },
-  { k:"tahunUpload", label:"Tahun Upload E-Dosir", ambil: r => r.tahunFolder,
-    opsi: () => edkOpsiUnik(r => r.tahunFolder).filter(([v]) => v != null) },
+  { k:"nomorSp", label:"Nomor SP", ambil: r => r.nomorSp },
   { k:"status", label:"Status", ambil: r => edkStatus(r).kode, opsi: () => Object.entries(EDK_STATUS).map(([v, s]) => [v, s.label]) }
 ];
 const edkFilter = pasangKriteria("edk", EDK_KRITERIA, () => { edkPager.hal = 1; renderEdosirKlaim(); });
@@ -4302,15 +4297,13 @@ function renderEdosirKlaim() {
     <tr>
       <td>${pg.mulai + i + 1}</td>
       <td class="t-strong">${esc(k.kpa)}</td>
-      <td class="t-name">${esc(k.nama)}</td>
+      <td>${esc(k.nama)}</td>
       <td>${esc(k.cabang)}</td>
-      <td>${esc(k.jenis)}</td>
       <td style="white-space:nowrap">${esc(fmtTglShortId(k.tanggal))}</td>
-      <td>${k.tahunFolder == null ? "—" : k.tahunFolder}</td>
-      <td>${esc(st.ket)}</td>
+      <td><a href="#" class="t-name" style="white-space:nowrap" data-edk-sp="${DATA_EDOSIR_KLAIM.indexOf(k)}">${esc(k.nomorSp)}</a></td>
       <td><span class="pill ${EDK_STATUS[st.kode].pill}" style="white-space:nowrap">${EDK_STATUS[st.kode].label}</span></td>
     </tr>`;
-  }).join("") : `<tr><td colspan="9"><div class="empty"><h4>Tidak ada klaim</h4><p>Ubah kata kunci atau filter.</p></div></td></tr>`;
+  }).join("") : `<tr><td colspan="7"><div class="empty"><h4>Tidak ada klaim</h4><p>Ubah kata kunci atau filter.</p></div></td></tr>`;
   $("#edk-count").innerHTML = pagerNote(pg, "klaim", "");
   $("#edk-pager").innerHTML = pagerHtml(edkPager, pg, "data-edk-hal");
 }
@@ -4319,6 +4312,24 @@ $("#edk-export").onclick = () => toast("Detail klaim E-Dosir diekspor ke Excel."
 document.addEventListener("click", e => {
   const hal = e.target.closest("[data-edk-hal]");
   if (hal) { edkPager.hal = +hal.dataset.edkHal; renderEdosirKlaim(); }
+  const sp = e.target.closest("[data-edk-sp]");
+  if (sp) {
+    e.preventDefault();
+    const k = DATA_EDOSIR_KLAIM[+sp.dataset.edkSp], st = EDK_STATUS[edkStatus(k).kode];
+    $("#modal-title").textContent = `Nomor SP ${k.nomorSp}`;
+    $("#modal-sub").textContent = "Detail klaim pada E-Dosir.";
+    $("#modal-body").innerHTML = `
+      <div class="tbl-wrap"><table><tbody>
+        <tr><th>Nomor SP</th><td class="t-strong">${esc(k.nomorSp)}</td></tr>
+        <tr><th>KPA</th><td>${esc(k.kpa)}</td></tr>
+        <tr><th>Nama Peserta</th><td>${esc(k.nama)}</td></tr>
+        <tr><th>Kantor Cabang</th><td>${esc(k.cabang)}</td></tr>
+        <tr><th>Jenis Klaim</th><td>${esc(k.jenis)}</td></tr>
+        <tr><th>Tanggal Klaim</th><td>${esc(fmtTglShortId(k.tanggal))}</td></tr>
+        <tr><th>Status E-Dosir</th><td><span class="pill ${st.pill}">${st.label}</span></td></tr>
+      </tbody></table></div>`;
+    openModal();
+  }
   const halKancab = e.target.closest("[data-edd-hal]");
   if (halKancab) { eddPager.hal = +halKancab.dataset.eddHal; renderEdosirDashboard(); }
 });

@@ -2454,8 +2454,9 @@ const DATA_EDOSIR_FOLDER = [
    DATA_EDOSIR_KLAIM: contoh klaim untuk layar Detail Klaim (2 per cabang,
    dibangkitkan deterministik — bukan seluruh klaim di Dashboard).
    tahunFolder: tahun folder E-Dosir untuk KPA + Kancab tsb dibuat/diperbarui,
-   null bila foldernya belum ada. Status & Keterangan tidak disimpan, melainkan
-   dihitung di app.js (edkStatus) dari tahunFolder terhadap tahun klaim.
+   null bila foldernya belum ada. Status (Sudah / Belum) tidak disimpan,
+   melainkan dihitung di app.js (edkStatus) dari tahunFolder terhadap tahun klaim.
+   nomorSp: nomor Surat Pembayaran klaim, tampil sebagai tautan di Detail Klaim.
    --------------------------------------------------------------------------- */
 const DATA_EDOSIR_KLAIM_CABANG = [
   { nama:"JAKARTA",      sudah:12000, belum:87 },
@@ -2515,6 +2516,7 @@ const DATA_EDOSIR_KLAIM = (() => {
       jenis:   EDOSIR_JENIS_KLAIM[i % EDOSIR_JENIS_KLAIM.length],
       cabang:  DATA_EDOSIR_KLAIM_CABANG[i % DATA_EDOSIR_KLAIM_CABANG.length].nama,
       tanggal: `${tahun}-${String(bulan).padStart(2, "0")}-${String(tgl).padStart(2, "0")}`,
+      nomorSp: `SP/${tahun}/${String(1000 + i * 37).padStart(5, "0")}`,
       tahunFolder
     };
   });
