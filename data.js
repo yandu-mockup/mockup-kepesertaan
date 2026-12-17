@@ -2521,52 +2521,6 @@ const DATA_EDOSIR_KLAIM = (() => {
 })();
 
 /* ---------------------------------------------------------------------------
-   18c. E-DOSIR — Format penamaan berkas (validasi Upload & Proses)
-   [Jenis Dokumen, Kode Dokumen]. Satu kode boleh dipakai beberapa jenis.
-   "Dokumen Lainnya" sengaja tidak dimasukkan.
-   --------------------------------------------------------------------------- */
-const EDOSIR_FORMAT_BERKAS = [
-  ["Surat Permohonan Pembayaran", "PENGAJUAN.PDF"],
-  ["Skep Pengangkatan Pertama/Capeg Negeri Sipil", "SK_ANGKAT.PDF"],
-  ["Kartu Peserta ASABRI", "KPA.PDF"],
-  ["Kartu Tanda Anggota", "KTA.PDF"],
-  ["Skep Pensiun", "SK_BERHENTI.PDF"],
-  ["Skep Berhenti Karena Meninggal Dunia", "SK_BERHENTI.PDF"],
-  ["Skep Berhenti Karena Pemberhentian", "SK_BERHENTI.PDF"],
-  ["Bintang Jasa Nararya", "BINTANG_JASA.PDF"],
-  ["Kartu Tanda Penduduk/Surat Izin Mengemudi/Passport", "IDENTITAS_DIRI.PDF"],
-  ["Kartu Keluarga", "KARTU_KELUARGA.PDF"],
-  ["Surat Tanggungan Keluarga", "KARTU_KELUARGA.PDF"],
-  ["Daftar Keluarga", "KARTU_KELUARGA.PDF"],
-  ["Surat Nikah", "SURAT_NIKAH.PDF"],
-  ["Kartu Penunjukan Istri dari Kesatuan", "KPI.PDF"],
-  ["Surat Persetujuan Penunjukan Istri", "SPPI.PDF"],
-  ["Daftar Riwayat Hidup Singkat", "RHS.PDF"],
-  ["Buku Tabungan", "BUKU_TABUNGAN.PDF"],
-  ["Akte Kelahiran/Surat Kenal Lahir", "AKTE_LAHIR.PDF"],
-  ["Ijazah Sekolah Umum/Pendidikan Militer", "IJAZAH.PDF"],
-  ["Struk Gaji/Carik Gaji Terakhir", "STRUK_GAJI.PDF"],
-  ["Surat Pengantar dari Kesatuan", "PENGANTAR.PDF"],
-  ["Skep Gugur/Tewas", "SK_GUGUR_TEWAS.PDF"],
-  ["Skep Cacat", "SK_CACAT.PDF"],
-  ["Surat Keterangan Pemberhentian Pembayaran", "SKPP.PDF"],
-  ["Surat Keterangan Ahli Waris/Kuasa Ahli Waris", "AHLI_WARIS.PDF"],
-  ["Surat Keterangan Kematian/Akta Kematian", "SKET_KEMATIAN.PDF"],
-  ["Surat Keterangan Kehilangan dari Kepolisian", "SKET_HILANG.PDF"],
-  ["Pas Photo", "PHOTO.PDF"],
-  ["Surat Keterangan Kuliah", "SKET_SEKOLAH.PDF"],
-  ["Surat Keterangan Perwalian dari Pengadilan", "SKET_WALI.PDF"],
-  ["Surat Keterangan Janda/Duda", "SKET_JANDA_DUDA.PDF"],
-  ["Akta Cerai", "AKTA_CERAI.PDF"],
-  ["Surat Keterangan Belum Menikah & Belum Bekerja", "SKET_NIKAH_KERJA.PDF"],
-  ["Nomor Pokok Wajib Pajak", "NPWP.PDF"],
-  ["KU-107", "KU_107.PDF"],
-  ["Surat Pembatalan BUM KPR", "BATAL_BUM.PDF"],
-  ["Surat Pemberitahuan", "SP.PDF"],
-  ["Surat Pernyataan Pembayaran Pensiun melalui Rekening (SP3R) dan Kuasa Pengelolaan Rekening Pembayaran Pensiun", "SP3R.PDF"]
-];
-
-/* ---------------------------------------------------------------------------
    19. MONITORING SPTB — Pengelolaan Surat Pernyataan Tanda Bukti Diri
    status         (Status SPTB)     : "Sudah SPTB" | "Belum SPTB"
    statusApproval (Status Approval) : "Disetujui" | "Ditolak" | "Pengajuan"

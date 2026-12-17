@@ -72,7 +72,6 @@
       <span>E-Dosir</span><span class="chevron">⌄</span>
     </button>
     <div class="nav-children" id="nav-e-dosir-children">
-      <button class="nav-item nav-child" data-go="e-dosir-upload">Upload &amp; Proses</button>
       <button class="nav-item nav-child" data-go="e-dosir">Dashboard</button>
       <button class="nav-item nav-child" data-go="e-dosir-klaim">Detail Klaim</button>
       <button class="nav-item nav-child" data-go="e-dosir-kpa">KPA Kantor Cabang</button>
@@ -2294,79 +2293,6 @@
           <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;flex-wrap:wrap;gap:10px">
             <div class="tbl-note" id="sptb-count" style="margin:0"></div>
             <div id="sptb-pager" style="display:flex;gap:4px"></div>
-          </div>
-        </div>
-      </section>
-
-      <section class="screen" id="s-e-dosir-upload">
-        <div class="crumb"><span>Beranda</span><span>›</span><span>Kepesertaan</span><span>›</span><span>E-Dosir</span><span>›</span><b>Upload &amp; Proses</b></div>
-        <div class="page-head">
-          <div>
-            <h2 class="page-title">Upload &amp; Proses</h2>
-            <div class="page-sub">Unggah dan proses data E-Dosir.</div>
-          </div>
-        </div>
-        <div class="tabs">
-          <button class="tab active" data-edu-tab="upload">Upload</button>
-          <button class="tab" data-edu-tab="validasi">Validasi</button>
-        </div>
-
-        <div class="card" id="edu-pane-upload">
-          <div style="display:flex;justify-content:flex-end;margin-bottom:4px">
-            <button class="btn btn-info btn-sm" id="edu-format">▤ Format Penamaan Berkas</button>
-          </div>
-          <div class="grid2">
-            <div class="field" id="edu-kpa-field">
-              <label class="fl" for="edu-kpa">KPA <span class="req">*</span></label>
-              <div style="display:flex;gap:8px">
-                <div class="search-box" style="max-width:none;flex:1"><span>⌕</span><input id="edu-kpa" autocomplete="off" placeholder="Cari No. KPA / Nama Peserta..."></div>
-                <button class="btn btn-primary" id="edu-cari">Cari</button>
-              </div>
-              <div class="autocomplete-list" id="edu-kpa-list"></div>
-              <div class="hint" id="edu-kpa-info"></div>
-            </div>
-          </div>
-
-          <div id="edu-dokumen" hidden>
-          <h4 class="section-title" style="margin-top:18px">Daftar Dokumen</h4>
-          <div class="hint" id="edu-jumlah" style="margin-bottom:8px"></div>
-          <div class="tbl-wrap">
-            <table>
-              <thead><tr><th>No</th><th>Jenis Dokumen</th><th>Upload Berkas</th></tr></thead>
-              <tbody id="edu-daftar"></tbody>
-            </table>
-          </div>
-
-          <div class="form-actions">
-            <button class="btn btn-ghost" id="edu-batal">Batal</button>
-            <button class="btn btn-primary" id="edu-proses">Upload &amp; Proses</button>
-          </div>
-          </div>
-        </div>
-
-        <div class="card" id="edu-pane-validasi" hidden>
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px">
-            <div class="page-sub" style="margin:0" id="edu-val-sub"></div>
-            <button class="btn btn-ghost" id="edu-export" disabled>📄 Export Excel Tidak Sesuai</button>
-          </div>
-          <div class="metrics m3">
-            <div class="metric"><div class="metric-lbl">Berkas Diunggah</div><div class="metric-val navy" id="edu-m-total">0</div></div>
-            <div class="metric"><div class="metric-lbl">Sesuai Format</div><div class="metric-val ok" id="edu-m-ok">0</div></div>
-            <div class="metric"><div class="metric-lbl">Terkena Validasi</div><div class="metric-val bad" id="edu-m-bad">0</div></div>
-          </div>
-          <div class="tbl-wrap">
-            <table>
-              <thead><tr><th>No</th><th>Nama Berkas</th><th>KPA</th><th>Keterangan</th><th>Status</th></tr></thead>
-              <tbody id="edu-val-tbody"></tbody>
-            </table>
-          </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;flex-wrap:wrap;gap:10px">
-            <div class="tbl-note" id="edu-val-count" style="margin:0"></div>
-            <div id="edu-val-pager" style="display:flex;gap:4px"></div>
-          </div>
-          <div class="form-actions" style="align-items:center">
-            <div class="hint" id="edu-submit-hint" style="margin:0 auto 0 0"></div>
-            <button class="btn btn-primary" id="edu-submit" disabled>✓ Submit</button>
           </div>
         </div>
       </section>
